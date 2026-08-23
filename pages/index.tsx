@@ -75,7 +75,7 @@ export default function Home() {
         pointerEvents="none"
         contain="paint"
       >
-        <Meteors />
+        <Meteors number={200} />
         <FloatingPaths position={1} />
       </Box>
 

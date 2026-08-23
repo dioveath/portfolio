@@ -1,6 +1,7 @@
 'use client';
 
 import { ClientOnly, IconButton, type IconButtonProps, Skeleton } from '@chakra-ui/react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ThemeProvider, type ThemeProviderProps, useTheme } from 'next-themes';
 import { forwardRef } from 'react';
 import { LuMoon, LuSun } from 'react-icons/lu';
@@ -31,7 +32,22 @@ export function useColorMode(): UseColorModeReturn {
 }
 
 function ColorModeIcon() {
-  return useColorMode().colorMode === 'dark' ? <LuSun /> : <LuMoon />;
+  const { colorMode } = useColorMode();
+
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.span
+        key={colorMode}
+        initial={{ y: -20, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={{ y: 20, opacity: 0 }}
+        transition={{ duration: 0.2 }}
+        style={{ display: 'inline-flex' }}
+      >
+        {colorMode === 'dark' ? <LuSun /> : <LuMoon />}
+      </motion.span>
+    </AnimatePresence>
+  );
 }
 
 type ColorModeButtonProps = Omit<IconButtonProps, 'aria-label'>;
