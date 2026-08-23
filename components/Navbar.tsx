@@ -1,52 +1,57 @@
-import Logo from './Logo';
-import NextLink from 'next/link';
+import { HamburgerIcon } from '@chakra-ui/icons';
 import {
-  Container,
   Box,
-  Text,
-  Stack,
-  Heading,
+  BoxProps,
+  Container,
   Flex,
+  Heading,
+  IconButton,
   Menu,
+  MenuButton,
   MenuItem,
   MenuList,
-  MenuButton,
-  IconButton,
+  Stack,
+  Text,
   useColorModeValue,
 } from '@chakra-ui/react';
-import { HamburgerIcon } from '@chakra-ui/icons';
-import ThemeToggleButton from './ThemeToggleButton.js';
+import NextLink from 'next/link';
+import { ReactNode } from 'react';
+import Logo from './Logo';
+import ThemeToggleButton from './ThemeToggleButton';
 
-type LinkItemProps = {
+interface LinkItemProps {
   href: string;
-  path: string;
-  target?: string;
-  children: React.ReactNode;
-};
+  path?: string;
+  target?: '_blank';
+  children: ReactNode;
+}
 
-const LinkItem = ({ href, path, target, children }: LinkItemProps) => {
+interface NavbarProps extends BoxProps {
+  path?: string;
+}
+
+function LinkItem({ href, path, target, children }: LinkItemProps) {
   const active = path === href;
   const inactiveColor = useColorModeValue('gray.800', 'whiteAlpha.900');
+
   return (
-    <NextLink href={href} passHref scroll={false} target={target}>
+    <NextLink href={href} scroll={false} target={target} rel={target === '_blank' ? 'noreferrer' : undefined}>
       <Box p={2} bg={active ? 'red.500' : undefined} color={active ? 'white' : inactiveColor}>
         {children}
       </Box>
     </NextLink>
   );
-};
+}
 
-const Navbar = (props) => {
-  const { path } = props;
+export default function Navbar({ path, ...boxProps }: NavbarProps) {
   const isHideout = path === '/enterBase';
-  const bgValue = useColorModeValue('whiteAlpha.500', 'blackAlpha');
-  const borderBottom = useColorModeValue('1px solid', '1px solid');
+  const background = useColorModeValue('whiteAlpha.500', 'blackAlpha');
   const borderColor = useColorModeValue('gray.200', 'gray.800');
 
   if (isHideout) {
     return (
-      <Box position="fixed" as="nav" w="100%" zIndex={1} {...props}>
-        <NextLink href="/" passHref>
+      <Box position="fixed" top={0} left={0} as="nav" width="100%" zIndex={1} {...boxProps}>
+        <NextLink href="/">
           <Text fontFamily="NesFont, Consolas" fontSize="md" color="white" textAlign="left" m="2rem">
             {'<'} Back to Business{' '}
           </Text>
@@ -58,27 +63,28 @@ const Navbar = (props) => {
   return (
     <Box
       position="fixed"
+      top={0}
+      left={0}
       as="nav"
-      w="100%"
-      bg={isHideout ? 'transparent' : bgValue}
-      color={isHideout ? 'white' : 'inherit'}
+      width="100%"
+      background={background}
       css={{ backdropFilter: 'blur(10px)' }}
-      shadow={isHideout ? 'none' : 'sm'}
+      shadow="sm"
       zIndex={1}
-      borderBottom={borderBottom}
+      borderBottom="1px solid"
       borderColor={borderColor}
-      {...props}
+      {...boxProps}
     >
       <Container
         display="flex"
         p={2}
         maxW="container.md"
-        flexWrap={'wrap'}
+        flexWrap="wrap"
         alignItems="center"
         justifyContent="space-between"
       >
         <Flex align="center" mr={5}>
-          <Heading as="h1" size="lg" letterSpacing={'tighter'}>
+          <Heading as="h1" size="lg" letterSpacing="tighter">
             <Logo />
           </Heading>
         </Flex>
@@ -112,20 +118,20 @@ const Navbar = (props) => {
             <Menu isLazy id="navbar-menu">
               <MenuButton as={IconButton} icon={<HamburgerIcon />} variant="outline" aria-label="Options" />
               <MenuList>
-                <NextLink href="/" passHref>
+                <NextLink href="/">
                   <MenuItem>About</MenuItem>
                 </NextLink>
-                <NextLink href="/works" passHref>
+                <NextLink href="/works">
                   <MenuItem>Works</MenuItem>
                 </NextLink>
-                <NextLink href="/games" passHref>
-                  <MenuItem> Games </MenuItem>
+                <NextLink href="/games">
+                  <MenuItem>Games</MenuItem>
                 </NextLink>
-                <NextLink href="https://bluecharicha.wordpress.com" passHref target="_blank">
+                <NextLink href="https://bluecharicha.wordpress.com" target="_blank" rel="noreferrer">
                   <MenuItem>Posts</MenuItem>
                 </NextLink>
-                <NextLink href="/hideout" passHref>
-                  <MenuItem> Hide Out </MenuItem>
+                <NextLink href="/room">
+                  <MenuItem>Hide Out</MenuItem>
                 </NextLink>
               </MenuList>
             </Menu>
@@ -134,6 +140,4 @@ const Navbar = (props) => {
       </Container>
     </Box>
   );
-};
-
-export default Navbar;
+}

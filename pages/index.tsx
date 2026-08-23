@@ -1,29 +1,25 @@
-import Head from 'next/head';
-import { BsGithub, BsLinkedin } from 'react-icons/bs';
-import Navbar from '../components/Navbar';
 import {
   Box,
-  Text,
   Flex,
-  Wrap,
-  UnorderedList,
-  ListItem,
   Image,
+  ListItem,
+  Text,
+  UnorderedList,
+  Wrap,
   useColorModeValue,
-  Grid,
-  Stack,
   useMediaQuery,
 } from '@chakra-ui/react';
-import Footer from '../components/Footer';
-import FreeQuoteModal from '../components/FreeQuoteModal';
-import Link from 'next/link';
-import works from '../data/work_data';
-import WorkCard from '../components/WorkCard';
 import { motion } from 'framer-motion';
-import HeroBox3D from '../components/home/HeroBox3D';
-import { FloatingPaths } from '@/components/ui/floating-paths';
-import { Meteors } from '@/components/ui/meteors';
+import dynamic from 'next/dynamic';
+import Head from 'next/head';
+import Link from 'next/link';
+import { BsGithub, BsLinkedin } from 'react-icons/bs';
+import Footer from '../components/Footer';
+import Navbar from '../components/Navbar';
+import { FloatingPaths } from '../components/ui/floating-paths';
+import { Meteors } from '../components/ui/meteors';
 
+const HeroBox3D = dynamic(() => import('../components/home/HeroBox3D'), { ssr: false });
 const MotionBox = motion(Box);
 const MotionFlex = motion(Flex);
 const MotionText = motion(Text);
@@ -44,7 +40,7 @@ const stagger = {
 
 export default function Home() {
   const [isDesktop] = useMediaQuery('(min-width: 1024px)');
-  
+
   return (
     <>
       <Head>
@@ -59,8 +55,6 @@ export default function Home() {
         />
         <meta name="author" content="Saroj Rai" />
         <meta name="robots" content="index, follow" />
-
-        {/* Open Graph tags for social media */}
         <meta property="og:title" content="Saroj Rai | Full Stack Engineer & AI Developer" />
         <meta
           property="og:description"
@@ -68,8 +62,6 @@ export default function Home() {
         />
         <meta property="og:type" content="website" />
         <meta property="og:image" content="/assets/profile.png" />
-
-        {/* Twitter Card tags */}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Saroj Rai | Full Stack Engineer & AI Developer" />
         <meta
@@ -77,59 +69,36 @@ export default function Home() {
           content="Full Stack Engineer specializing in AI-powered solutions and scalable systems. Available for hire."
         />
         <meta name="twitter:image" content="/assets/profile.png" />
-
         <link rel="icon" href="/favicon.ico" />
-        <link rel="canonical" href="https://sarojrai.com" />
+        <link rel="canonical" href="https://raisaroj360.com.np" />
       </Head>
 
       <Navbar />
 
-      {isDesktop && (<HeroBox3D />)}
-      
+      {isDesktop && <HeroBox3D />}
+
       <Box
-        position={'absolute'}
+        position="absolute"
         top={0}
         left={0}
-        width={'100%'}
-        height={'100%'}
+        width="100%"
+        height="100%"
         zIndex={0}
-        overflow={'hidden'}
-        style={{ pointerEvents: 'none' }}
+        overflow="hidden"
+        pointerEvents="none"
       >
-        <Meteors number={200} className="" />
+        <Meteors number={200} />
         <FloatingPaths position={1} />
       </Box>
-
-      
 
       <Flex
         as="main"
         minHeight="100vh"
-        direction={'column'}
+        direction="column"
         padding={{ sm: '5rem 1rem 0', base: '5rem 2rem 0', md: '4rem 3rem 0', xl: '4rem 8rem 0' }}
-        maxWidth={'1280'}
-        margin={'auto'}
+        maxWidth="1280"
+        margin="auto"
       >
-        {/* <MotionBox {...fadeInUp}>
-          <Box
-            marginTop={'8'}
-            padding={{
-              base: '1rem',
-              md: '1.5rem 2.5rem',
-            }}
-            borderRadius="lg"
-            shadow="md"
-            bg={useColorModeValue('red.500', 'red.800')}
-            color="white"
-            transition="all 0.3s ease"
-            _hover={{ transform: 'translateY(-2px)', shadow: 'lg' }}
-          >
-            <Text fontSize={{ base: 'md', md: 'lg' }} textAlign="center" lineHeight="tall">
-              Full Stack Engineer specializing in AI-powered solutions and SaaS platforms
-            </Text>
-          </Box>
-        </MotionBox> */}
-
         <Flex flex={1}>
           <Box>
             <MotionFlex justifyContent="space-between" alignItems="center" {...fadeInUp}>
@@ -151,8 +120,8 @@ export default function Home() {
                 >
                   Full Stack Engineer
                 </MotionText>
-                <Wrap spacing="4rem" marginTop={'1rem'}>
-                  <Link href="https://github.com/dioveath" target="_blank">
+                <Wrap spacing="4rem" marginTop="1rem">
+                  <Link href="https://github.com/dioveath" target="_blank" rel="noreferrer">
                     <Box
                       as={BsGithub}
                       size={30}
@@ -160,7 +129,7 @@ export default function Home() {
                       _hover={{ transform: 'translateY(-2px)', color: 'red.400' }}
                     />
                   </Link>
-                  <Link href="https://www.linkedin.com/in/saroj-rai-11739a110/" target="_blank">
+                  <Link href="https://www.linkedin.com/in/saroj-rai-11739a110/" target="_blank" rel="noreferrer">
                     <Box
                       as={BsLinkedin}
                       size={30}
@@ -172,11 +141,8 @@ export default function Home() {
               </Box>
               <Image
                 alt="Saroj Avatar"
-                src="assets/profile.png"
-                height={{
-                  base: '160px',
-                  md: '200px',
-                }}
+                src="/assets/profile.png"
+                height={{ base: '160px', md: '200px' }}
                 borderRadius="full"
                 transition="transform 0.3s ease"
                 _hover={{ transform: 'scale(1.05)' }}
@@ -186,9 +152,8 @@ export default function Home() {
             <Box height="1px" my="4" bgGradient="linear(to-r, transparent, gray.500, transparent)" />
 
             <MotionBox {...stagger}>
-              {/* <FreeQuoteModal /> */}
               <MotionBox {...fadeInUp}>
-                <Text fontSize={{ base: 'md', md: 'lg' }} letterSpacing="wide" mb="6" fontWeight={'normal'}>
+                <Text fontSize={{ base: 'md', md: 'lg' }} letterSpacing="wide" mb="6" fontWeight="normal">
                   I build robust, scalable systems using modern tools (Typescript/Python/LLMs), merging technical
                   expertise with AI innovation to deliver powerful solutions and real-world results.
                 </Text>
@@ -223,48 +188,9 @@ export default function Home() {
                 </UnorderedList>
               </MotionBox>
             </MotionBox>
-
-            {/* <Box height="2rem" />
-          <MotionBox {...fadeInUp}>
-            <Text fontSize="xl" fontWeight="600" mb="4">
-              Find me on
-            </Text>
-            <Wrap spacing="4rem">
-              <Link href="https://github.com/dioveath" target="_blank">
-                <Box
-                  as={BsGithub}
-                  size={30}
-                  transition="all 0.3s ease"
-                  _hover={{ transform: 'translateY(-2px)', color: 'blue.400' }}
-                />
-              </Link>
-              <Link href="https://www.linkedin.com/in/saroj-rai-11739a110/" target="_blank">
-                <Box
-                  as={BsLinkedin}
-                  size={30}
-                  transition="all 0.3s ease"
-                  _hover={{ transform: 'translateY(-2px)', color: 'blue.400' }}
-                />
-              </Link>
-            </Wrap>
-          </MotionBox> */}
           </Box>
-
-          {/* <HeroBox3D /> */}
         </Flex>
 
-        {/* <Box height="4rem" />
-
-        <MotionBox {...fadeInUp}>
-          <Text fontSize="2xl" fontWeight="600" mb="6">
-            Featured Works
-          </Text>
-          <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)' }} gap={6}>
-            {works.slice(0, 2).map((work, index) => (
-              <WorkCard key={index} work={work} />
-            ))}
-          </Grid>
-        </MotionBox> */}
         <Footer />
       </Flex>
     </>

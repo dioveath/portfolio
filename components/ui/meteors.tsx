@@ -1,32 +1,34 @@
-import { cn } from "@/lib/utils"
+import { usePrefersReducedMotion } from '@chakra-ui/react';
+import { cn } from '../../lib/utils';
 
-export const Meteors = ({
-  number,
-  className,
-}: {
-  number?: number
-  className?: string
-}) => {
-  const meteors = new Array(number || 20).fill(true)
+interface MeteorsProps {
+  number?: number;
+  className?: string;
+}
+
+export function Meteors({ number = 20, className }: MeteorsProps) {
+  const reduceMotion = usePrefersReducedMotion();
+
   return (
     <>
-      {meteors.map((el, idx) => (
+      {Array.from({ length: number }, (_, index) => (
         <span
-          key={"meteor" + idx}
+          key={index}
+          aria-hidden="true"
           className={cn(
-            "animate-meteor absolute top-1/2 left-1/2 h-0.5 w-0.5 rounded-[9999px] bg-slate-500 shadow-[0_0_0_1px_#ffffff10] rotate-[215deg]",
-            "before:content-[''] before:absolute before:top-1/2 before:transform before:-translate-y-[50%] before:w-[50px] before:h-[1px] before:bg-gradient-to-r before:from-[#64748b] before:to-transparent",
+            'absolute left-1/2 top-1/2 h-0.5 w-0.5 rotate-[215deg] rounded-[9999px] bg-slate-500 shadow-[0_0_0_1px_#ffffff10]',
+            !reduceMotion && 'animate-meteor',
+            "before:absolute before:top-1/2 before:h-[1px] before:w-[50px] before:-translate-y-1/2 before:bg-gradient-to-r before:from-[#64748b] before:to-transparent before:content-['']",
             className,
           )}
           style={{
-            top: Math.floor(Math.random() * -50) + "%",
-            left: Math.floor(Math.random() * 100) + "%",
-            animationDelay: Math.random() * (0.8 - 0.2) + 0.2 + "s",
-            animationDuration: Math.floor(Math.random() * (10 - 2) + 10) + "s",
+            top: `${-((index * 17) % 50)}%`,
+            left: `${(index * 29) % 100}%`,
+            animationDelay: `${0.2 + ((index * 7) % 6) * 0.12}s`,
+            animationDuration: `${10 + ((index * 11) % 8)}s`,
           }}
-        ></span>
+        />
       ))}
     </>
-  )
+  );
 }
-
