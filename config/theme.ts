@@ -1,9 +1,10 @@
 import { createSystem, defaultConfig, defineConfig } from '@chakra-ui/react';
-import { Figtree, Outfit } from 'next/font/google';
+import { Bricolage_Grotesque, Figtree, Outfit } from 'next/font/google';
 
 const figtree = Figtree({ subsets: ['latin'] });
 const outfit = Outfit({ subsets: ['latin'] });
-const fontFamily = `${outfit.style.fontFamily}, ${figtree.style.fontFamily}, sans-serif`;
+const bricolageGrotesque = Bricolage_Grotesque({ subsets: ['latin'] });
+const fontFamily = `${bricolageGrotesque.style.fontFamily}, ${outfit.style.fontFamily}, ${figtree.style.fontFamily}, sans-serif`;
 
 const squareRadii = {
   none: { value: '0' },

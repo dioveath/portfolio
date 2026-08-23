@@ -1,2 +1,4 @@
 allowBuilds:
   sharp: true
+patchedDependencies:
+  '@react-three/drei@11.0.0-alpha.5': patches/@react-three__drei@11.0.0-alpha.5.patch

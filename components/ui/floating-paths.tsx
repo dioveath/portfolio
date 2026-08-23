@@ -1,9 +1,7 @@
-import { motion, useReducedMotion } from 'framer-motion';
-import { useColorModeValue } from './color-mode';
+import { chakra } from '@chakra-ui/react';
+import { motion } from 'framer-motion';
 
 export function FloatingPaths({ position }: { position: number }) {
-  const reduceMotion = useReducedMotion();
-  const color = useColorModeValue('#0f172a', '#ffffff');
   const paths = Array.from({ length: 36 }, (_, index) => ({
     id: index,
     d: `M-${380 - index * 5 * position} -${189 + index * 6}C-${380 - index * 5 * position} -${
@@ -18,9 +16,12 @@ export function FloatingPaths({ position }: { position: number }) {
 
   return (
     <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
-      <svg
+      <chakra.svg
         aria-hidden="true"
-        style={{ width: '100%', height: '100%', opacity: 0.2, color }}
+        width="100%"
+        height="100%"
+        opacity={0.2}
+        color="fg"
         viewBox="0 0 696 316"
         fill="none"
       >
@@ -31,20 +32,16 @@ export function FloatingPaths({ position }: { position: number }) {
             stroke="currentColor"
             strokeWidth={path.width}
             strokeOpacity={0.1 + path.id * 0.03}
-            initial={reduceMotion ? false : { pathLength: 0.3, opacity: 0.6 }}
-            animate={
-              reduceMotion
-                ? undefined
-                : {
-                    pathLength: 1,
-                    opacity: [0.3, 0.6, 0.3],
-                    pathOffset: [0, 1, 0],
-                  }
-            }
+            initial={{ pathLength: 0.3, opacity: 0.6 }}
+            animate={{
+              pathLength: 1,
+              opacity: [0.3, 0.6, 0.3],
+              pathOffset: [0, 1, 0],
+            }}
             transition={{ duration: 20 + (path.id % 10), repeat: Infinity, ease: 'linear' }}
           />
         ))}
-      </svg>
+      </chakra.svg>
     </div>
   );
 }

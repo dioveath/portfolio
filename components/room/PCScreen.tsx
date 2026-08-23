@@ -1,4 +1,4 @@
-import { Html } from '@react-three/drei';
+import { Html } from '@react-three/drei/webgpu';
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useAudioManagerContext } from '../context/AudioManagerContext';

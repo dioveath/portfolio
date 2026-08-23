@@ -21,7 +21,7 @@ export default function Logo() {
 
   return (
     <Link href="/" scroll={false}>
-      <Flex as="span" align="center" p="10px" fontSize="18px" fontWeight="700" lineHeight="20px">
+      <Flex as="span" align="center" py="10px" fontSize="18px" fontWeight="700" lineHeight="20px">
         <canvas id="logoCanvas" ref={canvas} />
         <Text as="span" fontFamily="NesFont, Consolas, monospace" fontSize="sm" ml={3}>
           Saroj Rai

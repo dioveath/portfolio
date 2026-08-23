@@ -1,4 +1,4 @@
-import { ContactShadows } from '@react-three/drei';
+import { ContactShadows } from '@react-three/drei/webgpu';
 import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
 import { CameraController } from './CameraController';
@@ -29,7 +29,7 @@ export default function RoomScene({
   handleTransitionComplete,
 }: RoomSceneProps) {
   return (
-    <Canvas shadows gl={{ antialias: true }}>
+    <Canvas shadows renderer={{ antialias: true }}>
       <ambientLight intensity={0.5} />
       <pointLight
         position={[10, 10, 10]}

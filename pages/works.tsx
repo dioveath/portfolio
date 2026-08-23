@@ -3,6 +3,7 @@ import Head from 'next/head';
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
 import WorkCard from '../components/WorkCard';
+import { PAGE_HORIZONTAL_PADDING, PAGE_MAX_WIDTH } from '../config/layout';
 import works from '../data/work_data';
 
 export default function Works() {
@@ -16,7 +17,7 @@ export default function Works() {
 
       <Navbar path="/works" />
 
-      <Box minHeight="100vh" padding={{ base: '8rem 2rem', md: '8rem 4rem', xl: '8rem 20rem' }}>
+      <Box minHeight="100vh" maxWidth={PAGE_MAX_WIDTH} mx="auto" px={PAGE_HORIZONTAL_PADDING} py="8rem">
         <Text fontSize="2xl" fontWeight="500">
           Full Stack Development
         </Text>

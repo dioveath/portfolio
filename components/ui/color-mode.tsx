@@ -30,10 +30,6 @@ export function useColorMode(): UseColorModeReturn {
   };
 }
 
-export function useColorModeValue<T>(light: T, dark: T) {
-  return useColorMode().colorMode === 'dark' ? dark : light;
-}
-
 function ColorModeIcon() {
   return useColorMode().colorMode === 'dark' ? <LuSun /> : <LuMoon />;
 }

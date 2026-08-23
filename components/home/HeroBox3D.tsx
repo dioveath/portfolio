@@ -1,5 +1,5 @@
 import { Box } from '@chakra-ui/react';
-import { PerspectiveCamera, Preload } from '@react-three/drei';
+import { PerspectiveCamera, Preload } from '@react-three/drei/webgpu';
 import { Canvas } from '@react-three/fiber';
 import { useEffect, useState } from 'react';
 import * as THREE from 'three';
@@ -18,10 +18,7 @@ export default function HeroBox3D() {
 
   return (
     <Box width="100%" height="100%" position="fixed" top="0%" right="0%" pointerEvents="none">
-      <Canvas
-        gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, logarithmicDepthBuffer: true }}
-        style={{ pointerEvents: 'none' }}
-      >
+      <Canvas renderer={{ antialias: true, logarithmicDepthBuffer: true }} style={{ pointerEvents: 'none' }}>
         {colorMode === 'light' && (
           <>
             <pointLight position={[10, 10, 10]} intensity={2} />

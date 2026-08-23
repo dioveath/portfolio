@@ -1,10 +1,12 @@
 import { Button } from '@chakra-ui/react';
+import dynamic from 'next/dynamic';
 import Head from 'next/head';
 import { useState } from 'react';
 import { AudioManagerProvider } from '@/components/context/AudioManagerContext';
 import { CursorWithAudioPrompt } from '@/components/room/CursorWithAudioPrompt';
-import RoomScene from '@/components/room/RoomScene';
 import { type CameraPosition, DEFAULT_ROOM_POSITION, HOTSPOTS } from '../../components/room/types';
+
+const RoomScene = dynamic(() => import('@/components/room/RoomScene'), { ssr: false });
 
 export default function Room() {
   const [currentView, setCurrentView] = useState<CameraPosition>(DEFAULT_ROOM_POSITION);

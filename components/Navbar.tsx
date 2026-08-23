@@ -1,9 +1,21 @@
-import { Box, type BoxProps, Container, Flex, Heading, IconButton, Menu, Portal, Stack, Text } from '@chakra-ui/react';
+import {
+  Box,
+  type BoxProps,
+  Container,
+  Drawer,
+  Flex,
+  Heading,
+  IconButton,
+  Portal,
+  Stack,
+  Text,
+} from '@chakra-ui/react';
 import NextLink from 'next/link';
 import type { ReactNode } from 'react';
-import { LuMenu } from 'react-icons/lu';
+import { LuMenu, LuX } from 'react-icons/lu';
+import { PAGE_HORIZONTAL_PADDING, PAGE_MAX_WIDTH } from '../config/layout';
 import Logo from './Logo';
-import { ColorModeButton, useColorModeValue } from './ui/color-mode';
+import { ColorModeButton } from './ui/color-mode';
 
 interface LinkItemProps {
   href: string;
@@ -18,22 +30,43 @@ interface NavbarProps extends BoxProps {
 
 function LinkItem({ href, path, target, children }: LinkItemProps) {
   const active = path === href;
-  const inactiveColor = useColorModeValue('gray.800', 'whiteAlpha.900');
 
   return (
     <NextLink href={href} scroll={false} target={target} rel={target === '_blank' ? 'noreferrer' : undefined}>
-      <Box p={2} bg={active ? 'red.500' : undefined} color={active ? 'white' : inactiveColor}>
+      <Box p={2} bg={active ? 'red.500' : undefined} color={active ? 'white' : 'fg'}>
         {children}
       </Box>
     </NextLink>
   );
 }
 
+function MobileLinkItem({ href, path, target, children }: LinkItemProps) {
+  const active = path === href || (href === '/' && !path);
+
+  return (
+    <Drawer.ActionTrigger
+      asChild
+      width="full"
+      minHeight="3rem"
+      px={4}
+      py={3}
+      justifyContent="flex-start"
+      borderRadius="md"
+      fontSize="lg"
+      fontWeight="medium"
+      background={active ? 'red.500' : 'transparent'}
+      color={active ? 'white' : 'fg'}
+      _hover={{ background: active ? 'red.600' : 'bg.muted' }}
+    >
+      <NextLink href={href} scroll={false} target={target} rel={target === '_blank' ? 'noreferrer' : undefined}>
+        {children}
+      </NextLink>
+    </Drawer.ActionTrigger>
+  );
+}
+
 export default function Navbar({ path, ...boxProps }: NavbarProps) {
   const isHideout = path === '/hideout';
-  const background = useColorModeValue('rgba(255, 255, 255, 0.5)', 'rgba(0, 0, 0, 0.5)');
-  const borderColor = useColorModeValue('gray.200', 'gray.800');
-  const togglePalette = useColorModeValue('red', 'green');
 
   if (isHideout) {
     return (
@@ -54,15 +87,31 @@ export default function Navbar({ path, ...boxProps }: NavbarProps) {
       left={0}
       as="nav"
       width="100%"
-      background={background}
+      background="rgba(255, 255, 255, 0.5)"
       css={{ backdropFilter: 'blur(10px)' }}
       shadow="sm"
       zIndex={1}
-      borderBottom="1px solid"
-      borderColor={borderColor}
+      borderBottomWidth="1px"
+      borderBottomStyle="solid"
+      borderColor="gray.200"
+      _dark={{
+        background: 'rgba(0, 0, 0, 0.5)',
+        borderBottomWidth: '0',
+        borderColor: 'transparent',
+        boxShadow: 'none',
+      }}
       {...boxProps}
     >
-      <Container display="flex" p={2} maxW="3xl" flexWrap="wrap" alignItems="center" justifyContent="space-between">
+      <Container
+        display="flex"
+        maxW={PAGE_MAX_WIDTH}
+        mx="auto"
+        px={PAGE_HORIZONTAL_PADDING}
+        py={2}
+        flexWrap="wrap"
+        alignItems="center"
+        justifyContent="space-between"
+      >
         <Flex align="center" mr={5}>
           <Heading as="h1" size="lg" letterSpacing="tighter">
             <Logo />
@@ -92,39 +141,50 @@ export default function Navbar({ path, ...boxProps }: NavbarProps) {
         </Stack>
 
         <Box>
-          <ColorModeButton colorPalette={togglePalette} />
+          <ColorModeButton colorPalette="red" _dark={{ colorPalette: 'green' }} />
 
           <Box ml={2} display={{ base: 'inline-block', md: 'none' }}>
-            <Menu.Root lazyMount>
-              <Menu.Trigger asChild>
-                <IconButton variant="outline" aria-label="Open navigation menu">
+            <Drawer.Root placement="end" size="xs">
+              <Drawer.Trigger asChild>
+                <IconButton variant="ghost" aria-label="Open navigation menu">
                   <LuMenu />
                 </IconButton>
-              </Menu.Trigger>
+              </Drawer.Trigger>
               <Portal>
-                <Menu.Positioner>
-                  <Menu.Content>
-                    <Menu.Item asChild value="about">
-                      <NextLink href="/">About</NextLink>
-                    </Menu.Item>
-                    <Menu.Item asChild value="works">
-                      <NextLink href="/works">Works</NextLink>
-                    </Menu.Item>
-                    <Menu.Item asChild value="games">
-                      <NextLink href="/games">Games</NextLink>
-                    </Menu.Item>
-                    <Menu.Item asChild value="posts">
-                      <NextLink href="https://bluecharicha.wordpress.com" target="_blank" rel="noreferrer">
-                        Posts
-                      </NextLink>
-                    </Menu.Item>
-                    <Menu.Item asChild value="room">
-                      <NextLink href="/room">Hide Out</NextLink>
-                    </Menu.Item>
-                  </Menu.Content>
-                </Menu.Positioner>
+                <Drawer.Backdrop />
+                <Drawer.Positioner>
+                  <Drawer.Content>
+                    <Drawer.Header>
+                      <Drawer.Title>Navigation</Drawer.Title>
+                    </Drawer.Header>
+                    <Drawer.Body>
+                      <Stack gap={2}>
+                        <MobileLinkItem href="/" path={path}>
+                          About
+                        </MobileLinkItem>
+                        <MobileLinkItem href="/works" path={path}>
+                          Works
+                        </MobileLinkItem>
+                        <MobileLinkItem href="/games" path={path}>
+                          Games
+                        </MobileLinkItem>
+                        <MobileLinkItem target="_blank" href="https://bluecharicha.wordpress.com" path={path}>
+                          Posts
+                        </MobileLinkItem>
+                        <MobileLinkItem href="/room" path={path}>
+                          Hide Out
+                        </MobileLinkItem>
+                      </Stack>
+                    </Drawer.Body>
+                    <Drawer.CloseTrigger asChild>
+                      <IconButton variant="ghost" size="sm" aria-label="Close navigation menu">
+                        <LuX />
+                      </IconButton>
+                    </Drawer.CloseTrigger>
+                  </Drawer.Content>
+                </Drawer.Positioner>
               </Portal>
-            </Menu.Root>
+            </Drawer.Root>
           </Box>
         </Box>
       </Container>

@@ -6,9 +6,9 @@ import Link from 'next/link';
 import { BsGithub, BsLinkedin } from 'react-icons/bs';
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
-import { useColorModeValue } from '../components/ui/color-mode';
 import { FloatingPaths } from '../components/ui/floating-paths';
 import { Meteors } from '../components/ui/meteors';
+import { PAGE_HORIZONTAL_PADDING, PAGE_MAX_WIDTH } from '../config/layout';
 
 const HeroBox3D = dynamic(() => import('../components/home/HeroBox3D'), { ssr: false });
 const MotionBox = motion.create(Box);
@@ -31,7 +31,6 @@ const stagger = {
 
 export default function Home() {
   const [isDesktop] = useMediaQuery(['(min-width: 1024px)'], { fallback: [false] });
-  const subtitleColor = useColorModeValue('gray.600', 'gray.300');
 
   return (
     <>
@@ -77,9 +76,10 @@ export default function Home() {
         as="main"
         minHeight="100vh"
         direction="column"
-        padding={{ sm: '5rem 1rem 0', base: '5rem 2rem 0', md: '4rem 3rem 0', xl: '4rem 8rem 0' }}
-        maxWidth="1280px"
-        margin="auto"
+        maxWidth={PAGE_MAX_WIDTH}
+        mx="auto"
+        px={PAGE_HORIZONTAL_PADDING}
+        pt={{ base: '5rem', md: '4rem' }}
       >
         <Flex flex={1}>
           <Box>
@@ -96,7 +96,7 @@ export default function Home() {
                 >
                   Saroj Rai
                 </MotionText>
-                <MotionText fontSize="xl" fontWeight="500" color={subtitleColor} {...fadeInUp}>
+                <MotionText fontSize="xl" fontWeight="500" color="fg.muted" {...fadeInUp}>
                   Full Stack Engineer
                 </MotionText>
                 <Wrap gap="4rem" marginTop="1rem">

@@ -2,7 +2,6 @@ import { Box, Heading, Image, Link, Stack, Tag, Text } from '@chakra-ui/react';
 import { motion } from 'framer-motion';
 import type { Work } from '../data/works';
 import IconMap from '../utils/icons';
-import { useColorModeValue } from './ui/color-mode';
 
 const MotionBox = motion.create(Box);
 
@@ -11,11 +10,6 @@ interface WorkCardProps {
 }
 
 export default function WorkCard({ work }: WorkCardProps) {
-  const bgColor = useColorModeValue('white', 'gray.900');
-  const borderColor = useColorModeValue('gray.200', 'gray.800');
-  const color = useColorModeValue('gray.600', 'gray.100');
-  const linkColor = useColorModeValue('red.500', 'red.400');
-
   return (
     <MotionBox
       whileHover={{ y: -5 }}
@@ -25,8 +19,8 @@ export default function WorkCard({ work }: WorkCardProps) {
       borderWidth="1px"
       borderRadius="lg"
       overflow="hidden"
-      bg={bgColor}
-      borderColor={borderColor}
+      bg="bg.panel"
+      borderColor="border"
       boxShadow="sm"
       _hover={{ boxShadow: 'md' }}
     >
@@ -41,7 +35,7 @@ export default function WorkCard({ work }: WorkCardProps) {
             </Heading>
           </Box>
 
-          <Text color={color}>{work.description}</Text>
+          <Text color="fg.muted">{work.description}</Text>
 
           <Stack direction="row" flexWrap="wrap" gap={2}>
             {work.techStack.map((tech) => {
@@ -64,7 +58,8 @@ export default function WorkCard({ work }: WorkCardProps) {
               href={work.liveLink}
               target="_blank"
               rel="noreferrer"
-              color={linkColor}
+              color="red.500"
+              _dark={{ color: 'red.400' }}
               fontWeight="semibold"
               _hover={{ textDecoration: 'none', color: 'blue.600' }}
             >
@@ -75,7 +70,7 @@ export default function WorkCard({ work }: WorkCardProps) {
                 href={work.gitLink}
                 target="_blank"
                 rel="noreferrer"
-                color={color}
+                color="fg.muted"
                 fontWeight="semibold"
                 _hover={{ textDecoration: 'none', color: 'gray.700' }}
               >
