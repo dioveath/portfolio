@@ -1,41 +1,33 @@
 export default class Input {
+  private readonly keys = Array.from({ length: 255 }, () => false);
+  private readonly keyDownHandler = (event: KeyboardEvent) => this.handleKeyDown(event);
+  private readonly keyUpHandler = (event: KeyboardEvent) => this.handleKeyUp(event);
 
-    private _keys: boolean[];
-    private _keyDownHandle: any;
-    private _keyUpHandle: any;
+  public isKeyPressed(keyCode: number): boolean {
+    return this.keys[keyCode];
+  }
 
-    constructor(){
-	this._keys = Array.from({length: 255}, (_, __) => false);
-    }
+  public registerListener(): void {
+    document.addEventListener('keydown', this.keyDownHandler);
+    document.addEventListener('keyup', this.keyUpHandler);
+  }
 
-    public isKeyPressed(keyCode: number): boolean {
-	return this._keys[keyCode];
-    }
+  public removeListener(): void {
+    document.removeEventListener('keydown', this.keyDownHandler);
+    document.removeEventListener('keyup', this.keyUpHandler);
+  }
 
-    public registerListener() : void {
-	this._keyDownHandle = document.addEventListener('keydown', this.handleKeyDown.bind(this));
-	this._keyUpHandle = document.addEventListener('keyup', this.handleKeyUp.bind(this));
-    }
+  private handleKeyDown(event: KeyboardEvent): void {
+    this.keys[event.keyCode] = true;
+    event.preventDefault();
+  }
 
-    public removeListener(): void {
-	document.removeEventListener('keydown', this._keyDownHandle);
-	document.removeEventListener('keup', this._keyUpHandle);
-    }
+  private handleKeyUp(event: KeyboardEvent): void {
+    this.keys[event.keyCode] = false;
+    event.preventDefault();
+  }
 
-    private handleKeyDown(event: KeyboardEvent) : boolean{
-	this._keys[event.keyCode] = true;
-	event.preventDefault();
-	return false;
-    }
-
-    private handleKeyUp(event: KeyboardEvent): boolean {
-	this._keys[event.keyCode] = false;
-	event.preventDefault();
-	return false;	
-    }
-
-    public destroy(): void {
-	this.removeListener();
-    }
-
+  public destroy(): void {
+    this.removeListener();
+  }
 }

@@ -1,8 +1,8 @@
 import ContraGameScene from './contra/contra_game_scene';
-import AudioManager from './core/audio';
-import Game from './game/game';
+import type AudioManager from './core/audio';
+import type Game from './game/game';
 import Scene from './game/scene';
-import { Sprite } from './game/sprite';
+import type { Sprite } from './game/sprite';
 
 export default class MenuScene extends Scene {
   private _games: string[];
@@ -36,11 +36,9 @@ export default class MenuScene extends Scene {
     this._audio.loadSound('assets/audios/menu_nav_down.wav', 'menu_nav_down', false);
     this._audio.loadSound('assets/audios/game_over.wav', 'game_over', false);
     this._audio.playSound('menu_music1', 0.1);
-
-    console.log('menu scene init');
   }
 
-  update(deltaTime: number): void {
+  update(_deltaTime: number): void {
     if (!this._navKeyPressed) {
       if (this.game.input.isKeyPressed(38)) {
         this._currentIndex--;
@@ -69,7 +67,7 @@ export default class MenuScene extends Scene {
     this._currentIndex = Math.max(0, Math.min(this._currentIndex, this._games.length - 1));
   }
 
-  render(context: CanvasRenderingContext2D, deltaTime: number): void {
+  render(context: CanvasRenderingContext2D, _deltaTime: number): void {
     context.save();
     context.translate(this.width / 2, this.height / 2);
 
@@ -83,16 +81,16 @@ export default class MenuScene extends Scene {
     for (let i = 0; i < this._games.length; i++) {
       this.drawText(
         context,
-        i + 1 + '.' + this._games[i],
+        `${i + 1}.${this._games[i]}`,
         -130,
         (i - this._games.length / 2) * 20,
         'green',
         '16px NesFont',
-        'right'
+        'right',
       );
     }
 
-    let arrowHex = '➔';
+    const arrowHex = '➔';
     this.drawText(
       context,
       String.fromCharCode(parseInt(arrowHex, 16)),
@@ -100,7 +98,7 @@ export default class MenuScene extends Scene {
       (this._currentIndex - this._games.length / 2) * 20,
       'white',
       '16px NesFont',
-      'center'
+      'center',
     );
 
     context.restore();
@@ -116,7 +114,7 @@ export default class MenuScene extends Scene {
       x - sprite.width / 2,
       y - sprite.height / 2,
       sprite.width,
-      sprite.height
+      sprite.height,
     );
   }
 
@@ -127,16 +125,17 @@ export default class MenuScene extends Scene {
     y: number,
     color: string,
     font: string,
-    align: string
+    align: string,
   ) {
-    (ctx.fillStyle = color), (ctx.font = font);
+    ctx.fillStyle = color;
+    ctx.font = font;
 
-    let size = ctx.measureText(text);
-    if (align == 'center') {
+    const size = ctx.measureText(text);
+    if (align === 'center') {
       ctx.fillText(text, x - size.width / 2, y);
-    } else if (align == 'left') {
+    } else if (align === 'left') {
       ctx.fillText(text, x - size.width, y);
-    } else if (align == 'right') {
+    } else if (align === 'right') {
       ctx.fillText(text, x, y);
     }
   }

@@ -1,20 +1,20 @@
-import { Box, Heading, Text, Stack, Link, Tag, Image, useColorModeValue } from '@chakra-ui/react';
-import { Work } from '../data/works';
-import IconMap from '../utils/icons';
+import { Box, Heading, Image, Link, Stack, Tag, Text } from '@chakra-ui/react';
 import { motion } from 'framer-motion';
+import type { Work } from '../data/works';
+import IconMap from '../utils/icons';
+import { useColorModeValue } from './ui/color-mode';
 
-const MotionBox = motion(Box);
+const MotionBox = motion.create(Box);
 
 interface WorkCardProps {
   work: Work;
 }
 
-const WorkCard = ({ work }: WorkCardProps) => {
+export default function WorkCard({ work }: WorkCardProps) {
   const bgColor = useColorModeValue('white', 'gray.900');
   const borderColor = useColorModeValue('gray.200', 'gray.800');
   const color = useColorModeValue('gray.600', 'gray.100');
-  const linkColor = useColorModeValue('red.500', 'red.600');
-  const tagColorScheme = useColorModeValue('green', 'green');
+  const linkColor = useColorModeValue('red.500', 'red.400');
 
   return (
     <MotionBox
@@ -30,26 +30,12 @@ const WorkCard = ({ work }: WorkCardProps) => {
       boxShadow="sm"
       _hover={{ boxShadow: 'md' }}
     >
-      <Image
-        src={work.cover || '/placeholder-image.jpg'}
-        alt={work.name}
-        height="200px"
-        width="100%"
-        objectFit="cover"
-        fallbackSrc="https://via.placeholder.com/400x200"
-      />
+      <Image src={work.cover} alt={work.name} height="200px" width="100%" objectFit="cover" />
 
       <Box p={6}>
-        <Stack spacing={3}>
+        <Stack gap={3}>
           <Box display="flex" alignItems="center" gap={3}>
-            <Image
-              src={work.avatar || '/placeholder-avatar.jpg'}
-              alt={`${work.name} avatar`}
-              boxSize="40px"
-              borderRadius="full"
-              fallbackSrc="https://via.placeholder.com/40"
-              objectFit={'cover'}
-            />
+            <Image src={work.avatar} alt={`${work.name} avatar`} boxSize="40px" borderRadius="full" objectFit="cover" />
             <Heading as="h3" size="md">
               {work.name}
             </Heading>
@@ -57,30 +43,27 @@ const WorkCard = ({ work }: WorkCardProps) => {
 
           <Text color={color}>{work.description}</Text>
 
-          <Stack direction="row" spacing={2} flexWrap="wrap" gap={2}>
+          <Stack direction="row" flexWrap="wrap" gap={2}>
             {work.techStack.map((tech) => {
               const Icon = IconMap[tech.toLowerCase()];
               return (
-                <Tag
-                  key={tech}
-                  size="md"
-                  variant="subtle"
-                  colorScheme={tagColorScheme}
-                  display="flex"
-                  alignItems="center"
-                  gap={1}
-                >
-                  {Icon && <Icon />}
-                  {tech}
-                </Tag>
+                <Tag.Root key={tech} size="md" variant="subtle" colorPalette="green">
+                  {Icon && (
+                    <Tag.StartElement>
+                      <Icon />
+                    </Tag.StartElement>
+                  )}
+                  <Tag.Label>{tech}</Tag.Label>
+                </Tag.Root>
               );
             })}
           </Stack>
 
-          <Stack direction="row" spacing={4} pt={2}>
+          <Stack direction="row" gap={4} pt={2}>
             <Link
               href={work.liveLink}
-              isExternal
+              target="_blank"
+              rel="noreferrer"
               color={linkColor}
               fontWeight="semibold"
               _hover={{ textDecoration: 'none', color: 'blue.600' }}
@@ -90,7 +73,8 @@ const WorkCard = ({ work }: WorkCardProps) => {
             {work.gitLink && (
               <Link
                 href={work.gitLink}
-                isExternal
+                target="_blank"
+                rel="noreferrer"
                 color={color}
                 fontWeight="semibold"
                 _hover={{ textDecoration: 'none', color: 'gray.700' }}
@@ -103,6 +87,4 @@ const WorkCard = ({ work }: WorkCardProps) => {
       </Box>
     </MotionBox>
   );
-};
-
-export default WorkCard;
+}

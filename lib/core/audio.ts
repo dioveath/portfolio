@@ -1,84 +1,91 @@
 export class Sound {
-  private _player: HTMLAudioElement;
-  private _playPromise: Promise<void>;
+  private readonly player: HTMLAudioElement;
+  private playPromise: Promise<void> | null = null;
+  private resumeHandler: (() => void) | null = null;
 
   constructor(srcPath: string, loop: boolean) {
-    this._player = new Audio();
-    this._player.src = srcPath;
-    this._player.loop = loop;
+    this.player = new Audio(srcPath);
+    this.player.loop = loop;
   }
 
   public get loop(): boolean {
-    return this._player.loop;
+    return this.player.loop;
   }
 
   public set loop(value: boolean) {
-    this._player.loop = value;
+    this.player.loop = value;
   }
 
-  public play(volume: number = 1.0): void {
+  public play(volume: number = 1): void {
     this.stop();
-    this._player.volume = volume;
-    this._playPromise = this._player.play();
+    this.player.volume = volume;
+    this.startPlayback();
+  }
+
+  private startPlayback(): void {
+    this.playPromise = this.player.play().catch((error: DOMException) => {
+      if (error.name !== 'NotAllowedError') {
+        console.error('Unable to play audio:', error);
+        return;
+      }
+
+      this.removeResumeHandler();
+      this.resumeHandler = () => {
+        this.removeResumeHandler();
+        this.startPlayback();
+      };
+      document.addEventListener('pointerdown', this.resumeHandler, { once: true });
+    });
+  }
+
+  private removeResumeHandler(): void {
+    if (!this.resumeHandler) return;
+    document.removeEventListener('pointerdown', this.resumeHandler);
+    this.resumeHandler = null;
   }
 
   public pause(): void {
-		if (!this._player) return
-    this._player.pause();
+    this.player.pause();
   }
 
   public stop(): void {
-		if (!this._player) return
-    this._player.currentTime = 0;
+    this.player.pause();
+    this.player.currentTime = 0;
   }
 
   public async destroy(): Promise<void> {
-		if (!this._player) return
-    if (this._playPromise) await this._playPromise;
-    this.pause();
+    this.removeResumeHandler();
+    await this.playPromise;
     this.stop();
-    this._player = undefined;
+    this.player.removeAttribute('src');
+    this.player.load();
   }
 }
 
 export default class AudioManager {
-  private _sounds: { [name: string]: Sound };
+  private readonly sounds: Record<string, Sound> = {};
 
-  constructor() {
-    this._sounds = {};
+  public loadSound(srcPath: string, soundName: string, loop: boolean = false): void {
+    this.sounds[soundName] = new Sound(srcPath, loop);
   }
 
-  public loadSound(srcPath: string, soundName: string, loop: boolean = false, onload: () => void = undefined) {
-    this._sounds[soundName] = new Sound(srcPath, loop);
+  public playSound(soundName: string, volume: number = 1): void {
+    this.sounds[soundName]?.play(volume);
   }
 
-  public playSound(soundName: string, volume: number = 1.0) {
-    console.log('playing sound: ' + soundName);
-    if (this._sounds[soundName] !== undefined) {
-      this._sounds[soundName].play(volume);
-    }
+  public stopSound(soundName: string): void {
+    this.sounds[soundName]?.stop();
   }
 
-  public stopSound(soundName: string) {
-    if (this._sounds[soundName] !== undefined) this._sounds[soundName].stop();
+  public pauseAll(): void {
+    for (const sound of Object.values(this.sounds)) sound.pause();
   }
 
-  public pauseAll() {
-    for (let sound in this._sounds) {
-      this._sounds[sound].pause();
-    }
-  }
-
-  public stopAll() {
-    for (let sound in this._sounds) {
-      this._sounds[sound].stop();
-    }
+  public stopAll(): void {
+    for (const sound of Object.values(this.sounds)) sound.stop();
   }
 
   public destroy(): void {
-    console.log(`destroying ${Object.keys(this._sounds).length} sounds..!`);
-    for (let sound in this._sounds) {
-      this._sounds[sound].destroy();
-    }
+    for (const sound of Object.values(this.sounds)) void sound.destroy();
   }
 }

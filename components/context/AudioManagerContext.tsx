@@ -1,20 +1,23 @@
-// AudioManagerContext.tsx
-import React, { createContext, useContext } from 'react';
+import { createContext, type ReactNode, useContext } from 'react';
+import type * as THREE from 'three';
 import { useAudioManager } from '@/utils/hooks/audio/useAudioManager';
-import * as THREE from 'three';
 
-type AudioManagerContextType = {
-  listener?: THREE.AudioListener;
-  audioState?: string;
-};
+interface AudioManagerContextValue {
+  listener: THREE.AudioListener | null;
+  audioState: AudioContextState | null;
+}
 
-const AudioManagerContext = createContext<AudioManagerContextType>({});
+const AudioManagerContext = createContext<AudioManagerContextValue | null>(null);
 
-export function AudioManagerProvider({ children }: { children: React.ReactNode }) {
-  const { listener, audioState } = useAudioManager();
-  return <AudioManagerContext.Provider value={{ listener, audioState }}>{children}</AudioManagerContext.Provider>;
+export function AudioManagerProvider({ children }: { children: ReactNode }) {
+  const value = useAudioManager();
+  return <AudioManagerContext.Provider value={value}>{children}</AudioManagerContext.Provider>;
 }
 
 export function useAudioManagerContext() {
-  return useContext(AudioManagerContext);
+  const context = useContext(AudioManagerContext);
+  if (!context) {
+    throw new Error('useAudioManagerContext must be used within AudioManagerProvider');
+  }
+  return context;
 }

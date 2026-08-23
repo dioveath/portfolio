@@ -7,7 +7,7 @@ export enum PlayerState {
   JUMPING = 'jumping',
   FALLING = 'falling',
   ATTACK1 = 'attack1',
-  ATTACK2 = 'attack2'
+  ATTACK2 = 'attack2',
 }
 
 interface AnimationData {
@@ -33,28 +33,28 @@ export class PlayerStateMachine {
       spriteSheet: new SpriteSheetWithImages('assets/games/platformer/idle', 'adventurer-idle'),
       animation: null,
       frameCount: 3,
-      fps: 4
+      fps: 4,
     });
 
     this._animations.set(PlayerState.RUNNING, {
       spriteSheet: new SpriteSheetWithImages('assets/games/platformer/run', 'adventurer-run'),
       animation: null,
       frameCount: 6,
-      fps: 8
+      fps: 8,
     });
 
     this._animations.set(PlayerState.JUMPING, {
       spriteSheet: new SpriteSheetWithImages('assets/games/platformer/jump', 'adventurer-jump'),
       animation: null,
       frameCount: 4,
-      fps: 10
+      fps: 10,
     });
 
     this._animations.set(PlayerState.FALLING, {
       spriteSheet: new SpriteSheetWithImages('assets/games/platformer/fall', 'adventurer-fall'),
       animation: null,
       frameCount: 2,
-      fps: 6
+      fps: 6,
     });
 
     this._animations.set(PlayerState.ATTACK1, {
@@ -62,7 +62,7 @@ export class PlayerStateMachine {
       animation: null,
       frameCount: 5,
       fps: 8,
-      isLoop: false
+      isLoop: false,
     });
 
     this._animations.set(PlayerState.ATTACK2, {
@@ -70,19 +70,19 @@ export class PlayerStateMachine {
       animation: null,
       frameCount: 4,
       fps: 8,
-      isLoop: false
+      isLoop: false,
     });
   }
 
   public async loadResources(): Promise<void> {
     const loadPromises: Promise<void>[] = [];
 
-    this._animations.forEach((data, state) => {
+    this._animations.forEach((data, _state) => {
       loadPromises.push(
         data.spriteSheet.loadFrames(data.frameCount).then(() => {
           data.animation = new SpriteAnimation(data.spriteSheet, data.fps, [], data.isLoop ?? true);
           this._resourcesLoaded++;
-        })
+        }),
       );
     });
 
@@ -101,7 +101,7 @@ export class PlayerStateMachine {
       // Reset animation when state changes
       const data = this._animations.get(this._currentState);
       if (data?.animation) {
-        data.animation.reset()
+        data.animation.reset();
       }
     }
   }
@@ -117,5 +117,4 @@ export class PlayerStateMachine {
   public get isLoaded(): boolean {
     return this._isLoaded;
   }
-
 }

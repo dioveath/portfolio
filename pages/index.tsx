@@ -1,14 +1,4 @@
-import {
-  Box,
-  Flex,
-  Image,
-  ListItem,
-  Text,
-  UnorderedList,
-  Wrap,
-  useColorModeValue,
-  useMediaQuery,
-} from '@chakra-ui/react';
+import { Box, Flex, Image, List, Text, useMediaQuery, Wrap } from '@chakra-ui/react';
 import { motion } from 'framer-motion';
 import dynamic from 'next/dynamic';
 import Head from 'next/head';
@@ -16,13 +6,14 @@ import Link from 'next/link';
 import { BsGithub, BsLinkedin } from 'react-icons/bs';
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
+import { useColorModeValue } from '../components/ui/color-mode';
 import { FloatingPaths } from '../components/ui/floating-paths';
 import { Meteors } from '../components/ui/meteors';
 
 const HeroBox3D = dynamic(() => import('../components/home/HeroBox3D'), { ssr: false });
-const MotionBox = motion(Box);
-const MotionFlex = motion(Flex);
-const MotionText = motion(Text);
+const MotionBox = motion.create(Box);
+const MotionFlex = motion.create(Flex);
+const MotionText = motion.create(Text);
 
 const fadeInUp = {
   initial: { opacity: 0, y: 20 },
@@ -39,7 +30,8 @@ const stagger = {
 };
 
 export default function Home() {
-  const [isDesktop] = useMediaQuery('(min-width: 1024px)');
+  const [isDesktop] = useMediaQuery(['(min-width: 1024px)'], { fallback: [false] });
+  const subtitleColor = useColorModeValue('gray.600', 'gray.300');
 
   return (
     <>
@@ -74,19 +66,9 @@ export default function Home() {
       </Head>
 
       <Navbar />
-
       {isDesktop && <HeroBox3D />}
 
-      <Box
-        position="absolute"
-        top={0}
-        left={0}
-        width="100%"
-        height="100%"
-        zIndex={0}
-        overflow="hidden"
-        pointerEvents="none"
-      >
+      <Box position="absolute" inset={0} width="100%" height="100%" zIndex={0} overflow="hidden" pointerEvents="none">
         <Meteors number={200} />
         <FloatingPaths position={1} />
       </Box>
@@ -96,7 +78,7 @@ export default function Home() {
         minHeight="100vh"
         direction="column"
         padding={{ sm: '5rem 1rem 0', base: '5rem 2rem 0', md: '4rem 3rem 0', xl: '4rem 8rem 0' }}
-        maxWidth="1280"
+        maxWidth="1280px"
         margin="auto"
       >
         <Flex flex={1}>
@@ -106,33 +88,35 @@ export default function Home() {
                 <MotionText
                   fontSize="4xl"
                   fontWeight="700"
-                  bgGradient="linear(to-r, red.400, red.700)"
+                  bgGradient="to-r"
+                  gradientFrom="red.400"
+                  gradientTo="red.700"
                   bgClip="text"
                   {...fadeInUp}
                 >
                   Saroj Rai
                 </MotionText>
-                <MotionText
-                  fontSize="xl"
-                  fontWeight="500"
-                  color={useColorModeValue('gray.600', 'gray.300')}
-                  {...fadeInUp}
-                >
+                <MotionText fontSize="xl" fontWeight="500" color={subtitleColor} {...fadeInUp}>
                   Full Stack Engineer
                 </MotionText>
-                <Wrap spacing="4rem" marginTop="1rem">
-                  <Link href="https://github.com/dioveath" target="_blank" rel="noreferrer">
+                <Wrap gap="4rem" marginTop="1rem">
+                  <Link href="https://github.com/dioveath" target="_blank" rel="noreferrer" aria-label="GitHub profile">
                     <Box
                       as={BsGithub}
-                      size={30}
+                      boxSize="30px"
                       transition="all 0.3s ease"
                       _hover={{ transform: 'translateY(-2px)', color: 'red.400' }}
                     />
                   </Link>
-                  <Link href="https://www.linkedin.com/in/saroj-rai-11739a110/" target="_blank" rel="noreferrer">
+                  <Link
+                    href="https://www.linkedin.com/in/saroj-rai-11739a110/"
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="LinkedIn profile"
+                  >
                     <Box
                       as={BsLinkedin}
-                      size={30}
+                      boxSize="30px"
                       transition="all 0.3s ease"
                       _hover={{ transform: 'translateY(-2px)', color: 'blue.400' }}
                     />
@@ -140,7 +124,7 @@ export default function Home() {
                 </Wrap>
               </Box>
               <Image
-                alt="Saroj Avatar"
+                alt="Saroj Rai"
                 src="/assets/profile.png"
                 height={{ base: '160px', md: '200px' }}
                 borderRadius="full"
@@ -149,43 +133,50 @@ export default function Home() {
               />
             </MotionFlex>
 
-            <Box height="1px" my="4" bgGradient="linear(to-r, transparent, gray.500, transparent)" />
+            <Box
+              height="1px"
+              my="4"
+              bgGradient="to-r"
+              gradientFrom="transparent"
+              gradientVia="gray.500"
+              gradientTo="transparent"
+            />
 
             <MotionBox {...stagger}>
               <MotionBox {...fadeInUp}>
                 <Text fontSize={{ base: 'md', md: 'lg' }} letterSpacing="wide" mb="6" fontWeight="normal">
-                  I build robust, scalable systems using modern tools (Typescript/Python/LLMs), merging technical
+                  I build robust, scalable systems using modern tools (TypeScript/Python/LLMs), merging technical
                   expertise with AI innovation to deliver powerful solutions and real-world results.
                 </Text>
 
                 <Text fontWeight="500" mb="4">
                   I&apos;ve:
                 </Text>
-                <UnorderedList spacing="0.5" stylePosition="inside">
-                  <ListItem>✔️ Shipped SaaS apps used by 1,000+ users</ListItem>
-                  <ListItem>
-                    ✔️ Designed enterprise SaaS solution for businessess that manages 100k+ requests per month
-                  </ListItem>
-                  <ListItem>✔️ Built AI-powered tools for process automation cutting operations time by 30%</ListItem>
-                </UnorderedList>
+                <List.Root gap="0.5" listStylePosition="inside">
+                  <List.Item>✔️ Shipped SaaS apps used by 1,000+ users</List.Item>
+                  <List.Item>
+                    ✔️ Designed enterprise SaaS solutions for businesses that manage 100k+ requests per month
+                  </List.Item>
+                  <List.Item>✔️ Built AI-powered tools for process automation, cutting operations time by 30%</List.Item>
+                </List.Root>
 
                 <Text fontWeight="500" mt="6" mb="4">
                   Why tech leaders choose me:
                 </Text>
-                <UnorderedList spacing="0.5" stylePosition="inside">
-                  <ListItem>
+                <List.Root gap="0.5" listStylePosition="inside">
+                  <List.Item>
                     🚀 Growth mindset: Launched 2 tech ventures while mastering full-stack development{' '}
                     <Text as="span" fontSize="sm" color="gray.500">
                       (self-funded)
                     </Text>
-                  </ListItem>
-                  <ListItem>
-                    🤖 AI fluency: Design LLM-enhanced apps and RAG systems, (LangChain/OpenAI/Pinecone)
-                  </ListItem>
-                  <ListItem>
+                  </List.Item>
+                  <List.Item>
+                    🤖 AI fluency: Design LLM-enhanced apps and RAG systems (LangChain/OpenAI/Pinecone)
+                  </List.Item>
+                  <List.Item>
                     ⚡ Rapid execution: Deliver MVP-to-scale solutions 40% faster than agency benchmarks
-                  </ListItem>
-                </UnorderedList>
+                  </List.Item>
+                </List.Root>
               </MotionBox>
             </MotionBox>
           </Box>

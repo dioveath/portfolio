@@ -1,8 +1,9 @@
-import { Box, useColorMode } from '@chakra-ui/react';
+import { Box } from '@chakra-ui/react';
 import { PerspectiveCamera, Preload } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import { useEffect, useState } from 'react';
 import * as THREE from 'three';
+import { useColorMode } from '../ui/color-mode';
 import RaidenModel from './RaidenModel';
 
 export default function HeroBox3D() {

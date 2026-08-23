@@ -1,7 +1,7 @@
 import SpriteAnimation from './game/animation';
-import Game from './game/game';
+import type Game from './game/game';
 import Scene from './game/scene';
-import { Sprite } from './game/sprite';
+import type { Sprite } from './game/sprite';
 import SpriteSheet from './game/sprite_sheet';
 import MenuScene from './menu_scene';
 
@@ -22,7 +22,7 @@ export default class LoadingScene extends Scene {
   }
 
   override init(): void {
-    let img = new Image();
+    const img = new Image();
     img.src = 'assets/_Run.png';
 
     img.onload = () => {
@@ -31,8 +31,6 @@ export default class LoadingScene extends Scene {
       this._isLoaded = true;
       this._time = 0;
     };
-
-    console.log('loading scene init');
   }
 
   override update(deltaTime: number): void {
@@ -46,7 +44,6 @@ export default class LoadingScene extends Scene {
     context.save();
     context.translate(this.width / 2, this.height / 2);
     context.fillStyle = 'black';
-    // context.fillStyle = "#1A202C";
     context.fillRect(-this.width / 2, -this.height / 2, this.width, this.height);
 
     this.drawText(context, 'Loading...', 0, 0, 'white', '12px NesFont', 'center');
@@ -65,12 +62,13 @@ export default class LoadingScene extends Scene {
     y: number,
     color: string,
     font: string,
-    align: string
+    align: string,
   ) {
-    (ctx.fillStyle = color), (ctx.font = font);
+    ctx.fillStyle = color;
+    ctx.font = font;
 
-    let size = ctx.measureText(text);
-    if (align == 'center') {
+    const size = ctx.measureText(text);
+    if (align === 'center') {
       ctx.fillText(text, x - size.width / 2, y);
     }
   }
@@ -85,7 +83,7 @@ export default class LoadingScene extends Scene {
       x - sprite.width / 2,
       y - sprite.height / 2,
       sprite.width,
-      sprite.height
+      sprite.height,
     );
   }
 

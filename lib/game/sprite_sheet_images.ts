@@ -1,4 +1,4 @@
-import { Sprite, BaseSpriteSheet } from './sprite';
+import { BaseSpriteSheet, type Sprite } from './sprite';
 
 export default class SpriteSheetWithImages extends BaseSpriteSheet {
   private _frames: HTMLImageElement[] = [];
@@ -31,7 +31,7 @@ export default class SpriteSheetWithImages extends BaseSpriteSheet {
           };
           img.onerror = () => reject(new Error(`Failed to load frame: ${framePath}`));
           img.src = framePath;
-        })
+        }),
       );
     }
 

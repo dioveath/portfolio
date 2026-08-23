@@ -1,4 +1,4 @@
-import { BaseSpriteSheet, Sprite } from './sprite';
+import { BaseSpriteSheet, type Sprite } from './sprite';
 
 export default class SpriteSheet extends BaseSpriteSheet {
   private _spWidth: number;
@@ -19,7 +19,7 @@ export default class SpriteSheet extends BaseSpriteSheet {
     spHeight: number,
     spriteCount: number = 0,
     offsetX: number = 0,
-    offsetY: number = 0
+    offsetY: number = 0,
   ) {
     super();
     this._img = img;
@@ -49,7 +49,7 @@ export default class SpriteSheet extends BaseSpriteSheet {
   }
 
   public getNumberedSprite(idx: number): Sprite {
-    if (idx > this._spriteCount) throw 'No sprite for the idx: ' + idx;
+    if (idx > this._spriteCount) throw `No sprite for the idx: ${idx}`;
 
     return {
       x: this._offsetX + (idx % this._columns) * this._spWidth,

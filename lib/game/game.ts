@@ -1,17 +1,16 @@
+import type * as THREE from 'three';
 import AudioManager from '../core/audio';
 import Graphics from '../core/graphics';
 import Input from '../core/input';
-import Scene from './scene';
-
-import * as THREE from 'three';
+import type Scene from './scene';
 
 export default class Game {
   private _loopId: number;
-  private _gameName: string;
   private _scenes: Scene[];
   private _graphics: Graphics;
   private _input: Input;
   private _audio: AudioManager;
+  private _inputEnabled: boolean;
 
   private _width: number;
   private _height: number;
@@ -33,9 +32,9 @@ export default class Game {
     return this._audio;
   }
 
-  constructor(gameName: string, canvasId: string, width: number, height: number) {
-    this._gameName = gameName;
+  constructor(canvasId: string, width: number, height: number, inputEnabled: boolean = true) {
     this._width = width;
+    this._inputEnabled = inputEnabled;
     this._height = height;
     this._graphics = new Graphics(canvasId, this._width, this._height);
     this._input = new Input();
@@ -45,9 +44,8 @@ export default class Game {
   }
 
   private init(): void {
-    document.title = this._gameName;
     this._scenes = [];
-    this._input.registerListener();
+    if (this._inputEnabled) this._input.registerListener();
   }
 
   public startGame(): void {
@@ -61,7 +59,7 @@ export default class Game {
 
   public replaceScene(scene: Scene): void {
     for (let i = this._scenes.length - 1; i >= 0; i--) {
-      let s: Scene = this._scenes[i];
+      const s: Scene = this._scenes[i];
       s.destroy();
       this._scenes.splice(i, 1);
     }
@@ -71,7 +69,7 @@ export default class Game {
 
   public removeScene(id: string): void {
     for (let i = 0; i < this._scenes.length; i++) {
-      let s: Scene = this._scenes[i];
+      const s: Scene = this._scenes[i];
       if (s.id === id) {
         s.destroy();
         this._scenes.splice(i, 1);
@@ -83,7 +81,7 @@ export default class Game {
   private _previousTime: number = Date.now();
 
   public gameLoop(): void {
-    let deltaTime: number = (performance.now() - this._previousTime) / 1000;
+    const deltaTime: number = (performance.now() - this._previousTime) / 1000;
     this._previousTime = performance.now();
 
     for (let i = 0; i < this._scenes.length; i++) {
@@ -94,7 +92,7 @@ export default class Game {
       this._scenes[i].render(this._graphics.context, deltaTime);
     }
 
-    if(this._canvasTexture) {
+    if (this._canvasTexture) {
       this._canvasTexture.needsUpdate = true;
     }
 
@@ -114,10 +112,8 @@ export default class Game {
     this._audio.destroy();
     window.cancelAnimationFrame(this._loopId);
 
-    if(this._canvasTexture) {
+    if (this._canvasTexture) {
       this._canvasTexture.dispose();
     }
-
-    console.log('destroying game');
   }
 }

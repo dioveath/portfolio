@@ -1,164 +1,145 @@
-import React, { useEffect, useRef } from 'react';
-import jsnes from 'jsnes';
-import * as THREE from 'three';
+import { type ButtonKey, Controller, type ControllerId, NES } from 'jsnes';
+import { useEffect, useRef } from 'react';
 
-type NesEmulatorProps = {
+const SCREEN_WIDTH = 256;
+const SCREEN_HEIGHT = 240;
+const FRAMEBUFFER_SIZE = SCREEN_WIDTH * SCREEN_HEIGHT;
+const AUDIO_BUFFERING = 512;
+const SAMPLE_COUNT = 4 * 1024;
+const SAMPLE_MASK = SAMPLE_COUNT - 1;
+
+interface NesEmulatorProps {
   romUrl: string;
-  canvasId: string;
-  canvasTexture: THREE.Texture | null;
-};
+  canvasId?: string;
+  onCanvasReady?: (canvas: HTMLCanvasElement | null) => void;
+}
 
-const NesEmulator = ({ romUrl, canvasId = 'nes-emulator-canvas', canvasTexture }: NesEmulatorProps) => {
-  const SCREEN_WIDTH = 256;
-  const SCREEN_HEIGHT = 240;
-  const FRAMEBUFFER_SIZE = SCREEN_WIDTH * SCREEN_HEIGHT;
-  const AUDIO_BUFFERING = 512;
-  const SAMPLE_COUNT = 4 * 1024;
-  const SAMPLE_MASK = SAMPLE_COUNT - 1;
+function getButton(code: string): ButtonKey | null {
+  switch (code) {
+    case 'ArrowUp':
+      return Controller.BUTTON_UP;
+    case 'ArrowDown':
+      return Controller.BUTTON_DOWN;
+    case 'ArrowLeft':
+      return Controller.BUTTON_LEFT;
+    case 'ArrowRight':
+      return Controller.BUTTON_RIGHT;
+    case 'KeyA':
+    case 'KeyQ':
+      return Controller.BUTTON_A;
+    case 'KeyS':
+    case 'KeyO':
+      return Controller.BUTTON_B;
+    case 'Tab':
+      return Controller.BUTTON_SELECT;
+    case 'Enter':
+      return Controller.BUTTON_START;
+    default:
+      return null;
+  }
+}
 
-  const canvasRef = useRef(null);
+export default function NesEmulator({ romUrl, canvasId = 'nes-emulator-canvas', onCanvasReady }: NesEmulatorProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    let canvas_ctx, image;
-    let framebuffer_u8, framebuffer_u32;
-    let audio_samples_L = new Float32Array(SAMPLE_COUNT);
-    let audio_samples_R = new Float32Array(SAMPLE_COUNT);
-    let audio_write_cursor = 0,
-      audio_read_cursor = 0;
-
     const canvas = canvasRef.current;
+    const context = canvas?.getContext('2d');
+    if (!canvas || !context) return;
+
     canvas.id = canvasId;
-    canvas_ctx = canvas.getContext('2d');
-    image = canvas_ctx.getImageData(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-    canvas_ctx.fillStyle = 'black';
-    canvas_ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+    context.fillStyle = 'black';
+    context.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+    const image = context.getImageData(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+    const frameBuffer = new ArrayBuffer(image.data.length);
+    const frameBuffer8 = new Uint8ClampedArray(frameBuffer);
+    const frameBuffer32 = new Uint32Array(frameBuffer);
+    const audioSamplesLeft = new Float32Array(SAMPLE_COUNT);
+    const audioSamplesRight = new Float32Array(SAMPLE_COUNT);
+    let audioWriteCursor = 0;
+    let audioReadCursor = 0;
+    let animationFrame = 0;
 
-    const buffer = new ArrayBuffer(image.data.length);
-    framebuffer_u8 = new Uint8ClampedArray(buffer);
-    framebuffer_u32 = new Uint32Array(buffer);
+    const audioContext = new AudioContext();
+    const scriptProcessor = audioContext.createScriptProcessor(AUDIO_BUFFERING, 0, 2);
 
-    const audio_ctx = new window.AudioContext();
-    const script_processor = audio_ctx.createScriptProcessor(AUDIO_BUFFERING, 0, 2);
-    script_processor.onaudioprocess = audio_callback;
-    script_processor.connect(audio_ctx.destination);
-
-    function onAnimationFrame() {
-      image.data.set(framebuffer_u8);
-      canvas_ctx.putImageData(image, 0, 0);
-      window.requestAnimationFrame(onAnimationFrame);
-    }
-
-    function audio_remain() {
-      return (audio_write_cursor - audio_read_cursor) & SAMPLE_MASK;
-    }
-
-    function audio_callback(event) {
-      const dst = event.outputBuffer;
-      const len = dst.length;
-
-      if (audio_remain() < AUDIO_BUFFERING) nes.frame();
-
-      const dst_l = dst.getChannelData(0);
-      const dst_r = dst.getChannelData(1);
-      for (let i = 0; i < len; i++) {
-        const src_idx = (audio_read_cursor + i) & SAMPLE_MASK;
-        dst_l[i] = audio_samples_L[src_idx];
-        dst_r[i] = audio_samples_R[src_idx];
-      }
-      audio_read_cursor = (audio_read_cursor + len) & SAMPLE_MASK;
-    }
-
-    function keyboard(callback, event) {
-      const player = 1;
-      switch (event.keyCode) {
-        case 38: // UP
-          callback(player, jsnes.Controller.BUTTON_UP);
-          break;
-        case 40: // Down
-          callback(player, jsnes.Controller.BUTTON_DOWN);
-          break;
-        case 37: // Left
-          callback(player, jsnes.Controller.BUTTON_LEFT);
-          break;
-        case 39: // Right
-          callback(player, jsnes.Controller.BUTTON_RIGHT);
-          break;
-        case 65: // 'A' - qwerty, dvorak
-        case 81: // 'Q' - azerty
-          callback(player, jsnes.Controller.BUTTON_A);
-          break;
-        case 83: // 'S' - qwerty, azerty
-        case 79: // 'O' - dvorak
-          callback(player, jsnes.Controller.BUTTON_B);
-          break;
-        case 9: // Tab
-          callback(player, jsnes.Controller.BUTTON_SELECT);
-          break;
-        case 13: // Return
-          callback(player, jsnes.Controller.BUTTON_START);
-          break;
-        default:
-          break;
-      }
-    }
-
-    const nes = new jsnes.NES({
-      onFrame: function (framebuffer_24) {
-        for (let i = 0; i < FRAMEBUFFER_SIZE; i++) {
-          framebuffer_u32[i] = 0xff000000 | framebuffer_24[i];
+    const nes = new NES({
+      onFrame: (frameBuffer24) => {
+        for (let index = 0; index < FRAMEBUFFER_SIZE; index++) {
+          frameBuffer32[index] = 0xff000000 | frameBuffer24[index];
         }
       },
-      onAudioSample: function (l, r) {
-        audio_samples_L[audio_write_cursor] = l;
-        audio_samples_R[audio_write_cursor] = r;
-        audio_write_cursor = (audio_write_cursor + 1) & SAMPLE_MASK;
+      onAudioSample: (left, right) => {
+        audioSamplesLeft[audioWriteCursor] = left;
+        audioSamplesRight[audioWriteCursor] = right;
+        audioWriteCursor = (audioWriteCursor + 1) & SAMPLE_MASK;
       },
     });
 
-    function nes_boot(rom_data) {
-      try {
-        nes.loadROM(rom_data);
-      } catch (err) {
-        console.error('Error loading ROM:', err);
+    const remainingAudio = () => (audioWriteCursor - audioReadCursor) & SAMPLE_MASK;
+
+    scriptProcessor.onaudioprocess = (event) => {
+      const output = event.outputBuffer;
+      if (remainingAudio() < AUDIO_BUFFERING) nes.frame();
+
+      const left = output.getChannelData(0);
+      const right = output.getChannelData(1);
+      for (let index = 0; index < output.length; index++) {
+        const sourceIndex = (audioReadCursor + index) & SAMPLE_MASK;
+        left[index] = audioSamplesLeft[sourceIndex];
+        right[index] = audioSamplesRight[sourceIndex];
       }
-      window.requestAnimationFrame(onAnimationFrame);
-    }
+      audioReadCursor = (audioReadCursor + output.length) & SAMPLE_MASK;
+    };
+    scriptProcessor.connect(audioContext.destination);
 
-    function nes_load_url(path) {
-      const req = new XMLHttpRequest();
-      req.open('GET', path);
-      req.overrideMimeType('text/plain; charset=x-user-defined');
-      req.onerror = () => console.log(`Error loading ${path}: ${req.statusText}`);
+    const drawFrame = () => {
+      image.data.set(frameBuffer8);
+      context.putImageData(image, 0, 0);
+      animationFrame = requestAnimationFrame(drawFrame);
+    };
 
-      req.onload = function () {
-        if (this.status === 200) {
-          nes_boot(this.responseText);
-        } else if (this.status === 0) {
-          // Aborted, ignore error.
-        } else {
-          console.log(`Error loading ${path}: ${req.statusText}`);
-        }
-      };
+    const handleKeyboard = (callback: (controller: ControllerId, button: ButtonKey) => void, event: KeyboardEvent) => {
+      const button = getButton(event.code);
+      if (button === null) return;
+      event.preventDefault();
+      callback(1, button);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => handleKeyboard(nes.buttonDown, event);
+    const handleKeyUp = (event: KeyboardEvent) => handleKeyboard(nes.buttonUp, event);
+    const resumeAudio = () => {
+      if (audioContext.state === 'suspended') void audioContext.resume();
+    };
 
-      req.send();
-    }
+    const abortController = new AbortController();
+    const loadRom = async () => {
+      try {
+        const response = await fetch(romUrl, { signal: abortController.signal });
+        if (!response.ok) throw new Error(`Unable to load ROM (${response.status})`);
+        nes.loadROM(await response.arrayBuffer());
+        drawFrame();
+      } catch (error) {
+        if (!abortController.signal.aborted) console.error('Error loading ROM:', error);
+      }
+    };
 
-    nes_load_url(romUrl);
-
-    const handleKeyDown = (e) => keyboard(nes.buttonDown, e);
-    const handleKeyUp = (e) => keyboard(nes.buttonUp, e);
+    onCanvasReady?.(canvas);
     document.addEventListener('keydown', handleKeyDown);
     document.addEventListener('keyup', handleKeyUp);
+    document.addEventListener('pointerdown', resumeAudio);
+    void loadRom();
 
     return () => {
+      abortController.abort();
+      cancelAnimationFrame(animationFrame);
       document.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('keyup', handleKeyUp);
-      script_processor.disconnect();
-      audio_ctx.close();
+      document.removeEventListener('pointerdown', resumeAudio);
+      scriptProcessor.disconnect();
+      void audioContext.close();
+      onCanvasReady?.(null);
     };
-  }, [romUrl, canvasId]);
+  }, [canvasId, onCanvasReady, romUrl]);
 
-  return <canvas ref={canvasRef} width={256} height={240} style={{ display: 'none' }} />;
-};
-
-export default NesEmulator;
+  return <canvas ref={canvasRef} width={SCREEN_WIDTH} height={SCREEN_HEIGHT} style={{ display: 'none' }} />;
+}

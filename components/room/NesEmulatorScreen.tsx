@@ -1,79 +1,54 @@
-// NesEmulatorScreen.tsx
-import React, { useEffect, useMemo, useState } from 'react';
+import { Html } from '@react-three/drei';
+import { useFrame } from '@react-three/fiber';
+import { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
-import NesEmulator from './NesEmulator';
-import { Html, shaderMaterial } from '@react-three/drei';
 import { CRTEffectShader } from './CRTEffectShader';
-import { extend, useFrame } from '@react-three/fiber';
+import NesEmulator from './NesEmulator';
 
+interface NesEmulatorScreenProps {
+  romUrl: string;
+  position: THREE.Vector3;
+}
 
-const CRTEffectMaterial = shaderMaterial(
-  // @ts-ignore
-  CRTEffectShader.uniforms,
-  CRTEffectShader.vertexShader,
-  CRTEffectShader.fragmentShader
-)
-
-extend({ CRTEffectMaterial });
-
-export function NesEmulatorScreen({ romUrl, position }) {
-  const [canvasTexture, setCanvasTexture] = useState<THREE.CanvasTexture | null>(null);
+export function NesEmulatorScreen({ romUrl, position }: NesEmulatorScreenProps) {
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
-  const shaderRef = useMemo(() => new THREE.ShaderMaterial(CRTEffectShader), []);
-
-  const observer = useMemo(
-    () =>
-      new MutationObserver(() => {
-        const c = document.getElementById('nes-canvas') as HTMLCanvasElement;
-        if (c) setCanvas(c);
-      }),
-    []
-  );
+  const [canvasTexture, setCanvasTexture] = useState<THREE.CanvasTexture | null>(null);
+  const shaderMaterial = useMemo(() => new THREE.ShaderMaterial(CRTEffectShader), []);
 
   useEffect(() => {
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-    });
-    return () => observer.disconnect();
-  }, [observer]);
+    if (!canvas) {
+      setCanvasTexture(null);
+      return;
+    }
 
-  useEffect(() => {
-    if (!canvas) return;
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.minFilter = THREE.LinearFilter;
-    tex.magFilter = THREE.LinearFilter;
-    tex.anisotropy = 0;
-    tex.generateMipmaps = false;
-    setCanvasTexture(tex);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.minFilter = THREE.LinearFilter;
+    texture.magFilter = THREE.LinearFilter;
+    texture.anisotropy = 0;
+    texture.generateMipmaps = false;
+    setCanvasTexture(texture);
 
-    const updateTexture = () => {
-      tex.needsUpdate = true;
-      requestAnimationFrame(updateTexture);
-    };
-
-    updateTexture();
+    return () => texture.dispose();
   }, [canvas]);
 
+  useEffect(() => () => shaderMaterial.dispose(), [shaderMaterial]);
+
   useFrame(({ clock }) => {
-    if(shaderRef){
-      shaderRef.uniforms.time.value += clock.elapsedTime
-      shaderRef.uniforms.tDiffuse.value = canvasTexture
-    }
-  })
+    if (!canvasTexture) return;
+    canvasTexture.needsUpdate = true;
+    shaderMaterial.uniforms.time.value = clock.elapsedTime;
+    shaderMaterial.uniforms.tDiffuse.value = canvasTexture;
+  });
 
   return (
     <>
-      {/* Render the hidden NES emulator (outside the Three.js scene) */}
       <Html prepend>
-        <NesEmulator romUrl={romUrl} canvasId="nes-canvas" canvasTexture={canvasTexture} />
+        <NesEmulator romUrl={romUrl} canvasId="nes-canvas" onCanvasReady={setCanvas} />
       </Html>
 
-      {/* Render the mesh only when the texture is ready */}
       <mesh position={position}>
         <planeGeometry args={[2, 1.5]} />
-        {/* {canvasTexture === null ? null : <meshBasicMaterial map={canvasTexture} />} */}
-        { canvasTexture && <primitive object={shaderRef} attach="material" />}
+        {canvasTexture && <primitive object={shaderMaterial} attach="material" />}
       </mesh>
     </>
   );

@@ -25,8 +25,19 @@ interface Layer {
   width: number;
   height: number;
   data: number[][];
-  type?: string;
-  image?: HTMLImageElement;
+}
+
+interface TmxTilesetReference {
+  source: string;
+  firstgid: string | number;
+}
+
+interface TmxLayer {
+  id: string | number;
+  name: string;
+  width: string | number;
+  height: string | number;
+  data: { '#text': string };
 }
 
 export class GameMap {
@@ -42,8 +53,6 @@ export class GameMap {
   public width: number = 0;
   public height: number = 0;
 
-  constructor() {}
-
   private async loadTilesetFromTSX(source: string, firstGid: number): Promise<TileSet> {
     const response = await fetch(`/assets/games/platformer/map/${source}`);
     const tsxContent = await response.text();
@@ -57,8 +66,8 @@ export class GameMap {
     const tileset: TileSet = {
       firstGid,
       name: tilesetData.name,
-      tileWidth: parseInt(tilesetData.tilewidth),
-      tileHeight: parseInt(tilesetData.tileheight),
+      tileWidth: parseInt(tilesetData.tilewidth, 10),
+      tileHeight: parseInt(tilesetData.tileheight, 10),
       isDecorative: tilesetData.columns === '0' || !tilesetData.columns,
     };
 
@@ -72,8 +81,8 @@ export class GameMap {
       });
 
       tileset.image = image;
-      tileset.imageWidth = parseInt(tilesetData.image.width);
-      tileset.imageHeight = parseInt(tilesetData.image.height);
+      tileset.imageWidth = parseInt(tilesetData.image.width, 10);
+      tileset.imageHeight = parseInt(tilesetData.image.height, 10);
 
       // For platform tileset, ensure columns is correctly set
       if (!tileset.isDecorative) {
@@ -91,10 +100,10 @@ export class GameMap {
         await new Promise((resolve) => {
           image.onload = resolve;
         });
-        tileset.tiles[parseInt(tile.id)] = {
+        tileset.tiles[parseInt(tile.id, 10)] = {
           image,
-          width: parseInt(tile.image.width),
-          height: parseInt(tile.image.height),
+          width: parseInt(tile.image.width, 10),
+          height: parseInt(tile.image.height, 10),
         };
       }
     }
@@ -115,41 +124,47 @@ export class GameMap {
       const mapInfo = result.map;
 
       // Set map dimensions from TMX file
-      this.width = parseInt(mapInfo.width);
-      this.height = parseInt(mapInfo.height);
-      this.tileWidth = parseInt(mapInfo.tilewidth);
-      this.tileHeight = parseInt(mapInfo.tileheight);
+      this.width = parseInt(mapInfo.width, 10);
+      this.height = parseInt(mapInfo.height, 10);
+      this.tileWidth = parseInt(mapInfo.tilewidth, 10);
+      this.tileHeight = parseInt(mapInfo.tileheight, 10);
 
-      // Count total resources to load
-      this.totalResources = mapInfo.tileset.length;
+      const tilesetReferences: TmxTilesetReference[] = Array.isArray(mapInfo.tileset)
+        ? mapInfo.tileset
+        : [mapInfo.tileset];
+      this.totalResources = tilesetReferences.length;
       this.loadedResources = 0;
 
-      // Load tilesets first
-      const tilesetPromises = mapInfo.tileset.map(async (tileset: any) => {
+      const tilesetPromises = tilesetReferences.map(async (tileset) => {
         const source = tileset.source.split('\\').pop();
-        const loadedTileset = await this.loadTilesetFromTSX(source, parseInt(tileset.firstgid));
+        if (!source) throw new Error('TMX tileset source is missing');
+
+        const loadedTileset = await this.loadTilesetFromTSX(source, Number(tileset.firstgid));
         this.loadedResources++;
         this.loadingProgress = this.loadedResources / this.totalResources;
         return loadedTileset;
       });
       this.tilesets = await Promise.all(tilesetPromises);
 
-      // Load layers
-      const layers = Array.isArray(mapInfo.layer) ? mapInfo.layer : [mapInfo.layer];
-      this.layers = layers.map((layer: any) => {
+      const layers: TmxLayer[] = Array.isArray(mapInfo.layer) ? mapInfo.layer : [mapInfo.layer];
+      this.layers = layers.map((layer) => {
+        const width = Number(layer.width);
+        const height = Number(layer.height);
         const data = layer.data['#text'].trim().split(',').map(Number);
         const layerData: number[][] = [];
-        for (let y = 0; y < layer.height; y++) {
+
+        for (let y = 0; y < height; y++) {
           layerData[y] = [];
-          for (let x = 0; x < layer.width; x++) {
-            layerData[y][x] = data[y * layer.width + x];
+          for (let x = 0; x < width; x++) {
+            layerData[y][x] = data[y * width + x];
           }
         }
+
         return {
-          id: parseInt(layer.id),
+          id: Number(layer.id),
           name: layer.name,
-          width: parseInt(layer.width),
-          height: parseInt(layer.height),
+          width,
+          height,
           data: layerData,
         };
       });
@@ -160,50 +175,6 @@ export class GameMap {
       console.error('Error loading map:', error);
       throw error;
     }
-  }
-
-  private drawDebugGrid(context: CanvasRenderingContext2D, scale: number): void {
-    const scaledTileWidth = this.tileWidth * scale;
-    const scaledTileHeight = this.tileHeight * scale;
-
-    // Save current context state
-    context.save();
-
-    // Set grid style
-    context.strokeStyle = 'rgba(255, 0, 0, 0.3)';
-    context.lineWidth = 1;
-
-    // Draw vertical lines
-    for (let x = 0; x <= this.width; x++) {
-      context.beginPath();
-      context.moveTo(x * scaledTileWidth, 0);
-      context.lineTo(x * scaledTileWidth, this.height * scaledTileHeight);
-      context.stroke();
-    }
-
-    // Draw horizontal lines
-    for (let y = 0; y <= this.height; y++) {
-      context.beginPath();
-      context.moveTo(0, y * scaledTileHeight);
-      context.lineTo(this.width * scaledTileWidth, y * scaledTileHeight);
-      context.stroke();
-    }
-
-    // Draw tile coordinates for debugging
-    context.fillStyle = 'rgba(255, 0, 0, 0.5)';
-    context.font = '16px Arial';
-    for (let y = 0; y < this.height; y++) {
-      for (let x = 0; x < this.width; x++) {
-        context.fillText(
-          `${x},${y}`,
-          x * scaledTileWidth + scaledTileWidth / 2,
-          y * scaledTileHeight + scaledTileHeight / 2
-        );
-      }
-    }
-
-    // Restore context state
-    context.restore();
   }
 
   draw(context: CanvasRenderingContext2D, scale: number = 1): void {
@@ -219,7 +190,7 @@ export class GameMap {
 
     // Save current context state
     context.save();
-    
+
     // Apply centering transform
     context.translate(offsetX, offsetY);
 
@@ -240,13 +211,11 @@ export class GameMap {
 
           try {
             // Handle oak_woods.tsx tileset (collection of images)
-            if (tileset.isDecorative && tileset.tiles && tileset.tiles[localId]) {
+            if (tileset.isDecorative && tileset.tiles?.[localId]) {
               const tile = tileset.tiles[localId];
 
-              // Calculate scaled dimensions while maintaining aspect ratio
-              const aspectRatio = tile.width / tile.height;
-              let scaledWidth = tile.width * scale;
-              let scaledHeight = tile.height * scale;
+              const scaledWidth = tile.width * scale;
+              const scaledHeight = tile.height * scale;
 
               const bottomY = destY + this.tileHeight * scale - scaledHeight;
 
@@ -259,7 +228,7 @@ export class GameMap {
                 Math.round(destX),
                 Math.round(bottomY),
                 scaledWidth,
-                scaledHeight
+                scaledHeight,
               );
             }
             // Handle platform tileset (oak_woods_platform_tileset.tsx)
@@ -286,7 +255,7 @@ export class GameMap {
                 Math.round(destX),
                 Math.round(destY) - scaledTileHeight,
                 scaledTileWidth * 2, // Multiply by 2 since tileset is 32x32 but map is 16x16
-                scaledTileHeight * 2
+                scaledTileHeight * 2,
               );
             }
           } catch (error) {
@@ -295,8 +264,6 @@ export class GameMap {
         }
       }
     });
-
-    // this.drawDebugGrid(context, scale);
 
     // Restore context state
     context.restore();

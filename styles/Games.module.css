@@ -1,11 +1,11 @@
 @font-face {
-    font-family: NesFont;
-    src: url(../public/fonts/PressStart2P-vaV7.ttf)
+  font-family: NesFont;
+  src: url(../public/fonts/PressStart2P-vaV7.ttf);
 }
 
 .canvas {
-    display: block;
-    box-sizing: border-box;
-    margin: 0 0;
-    padding: 0 0;
+  display: block;
+  box-sizing: border-box;
+  margin: 0 0;
+  padding: 0 0;
 }

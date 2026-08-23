@@ -1,43 +1,33 @@
-// useAudioManager.ts
 import { useEffect, useState } from 'react';
 import * as THREE from 'three';
-import { useSfx } from './useSfx';
 
 export function useAudioManager() {
   const [listener, setListener] = useState<THREE.AudioListener | null>(null);
-  const [audioState, setAudioState] = useState<string | null>(null);
-  const playSfx = useSfx(listener);
+  const [audioState, setAudioState] = useState<AudioContextState | null>(null);
 
   useEffect(() => {
-    if (!listener && document) {
-      const newListener = new THREE.AudioListener();
-      setListener(newListener);
-      setAudioState(newListener.context.state);
+    const audioListener = new THREE.AudioListener();
+    const { context } = audioListener;
 
-      newListener.context.onstatechange = () => {
-        setAudioState(newListener.context.state);
+    const updateAudioState = () => setAudioState(context.state);
+    const resumeAudioContext = async () => {
+      if (context.state === 'suspended') {
+        await context.resume();
       }
-    }
-
-    const resumeAudioContext = () => {
-      if (listener?.context.state === 'suspended') {
-        listener.context
-          .resume()
-          .then(() => {
-            document.removeEventListener('click', resumeAudioContext);
-            console.log(`Resumed audio context with ${listener.context.state}`);
-          })
-          .catch((err) => {
-            console.error(err);
-          });
-      }
-      // playSfx('/assets/audios/sfx/poke_tap.mp3');
-      console.log(listener.context.state);
+      updateAudioState();
     };
 
-    document.addEventListener('click', resumeAudioContext);
-    return () => document.removeEventListener('click', resumeAudioContext);
-  }, [listener]);
+    setListener(audioListener);
+    updateAudioState();
+    context.addEventListener('statechange', updateAudioState);
+    document.addEventListener('pointerdown', resumeAudioContext);
+
+    return () => {
+      document.removeEventListener('pointerdown', resumeAudioContext);
+      context.removeEventListener('statechange', updateAudioState);
+      if (context.state !== 'closed') void context.close();
+    };
+  }, []);
 
   return { listener, audioState };
 }

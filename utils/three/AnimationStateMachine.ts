@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { InputState } from '../hooks/useInput';
+import type { InputState } from '../hooks/useInput';
 
 export interface AnimationActionMap {
   [state: string]: THREE.AnimationAction;
@@ -53,7 +53,7 @@ export class AnimationStateMachine {
     mixer: THREE.AnimationMixer,
     actions: AnimationActionMap,
     initialState: string,
-    defaultBlendDuration: number = 0.3
+    defaultBlendDuration: number = 0.3,
   ) {
     this.mixer = mixer;
     this.actions = actions;
@@ -85,7 +85,7 @@ export class AnimationStateMachine {
           transition.blendDuration,
           transition.loop,
           transition.count,
-          transition.lockUntilFinished
+          transition.lockUntilFinished,
         );
         break; // Only one transition per frame.
       }
@@ -101,7 +101,7 @@ export class AnimationStateMachine {
     blendDuration?: number,
     loop?: boolean,
     count?: number,
-    lockUntilFinished?: boolean
+    lockUntilFinished?: boolean,
   ) {
     if (newState === this.currentState) return;
 
@@ -128,11 +128,11 @@ export class AnimationStateMachine {
     if (lockUntilFinished) {
       if (loopCount === Infinity) {
         console.warn(
-          `AnimationStateMachine: Cannot lock transition on infinite loop animation for state "${newState}".`
+          `AnimationStateMachine: Cannot lock transition on infinite loop animation for state "${newState}".`,
         );
       } else {
         this.transitionLocked = true;
-        const onFinished = (event: any) => {
+        const onFinished = (event: THREE.AnimationMixerEventMap['finished']) => {
           if (event.action === toAction) {
             this.mixer.removeEventListener('finished', onFinished);
             this.transitionLocked = false;
@@ -171,7 +171,9 @@ export class AnimationStateMachine {
       if (this.onSequenceComplete) this.onSequenceComplete();
       return;
     }
-    const next = this.sequenceQueue.shift()!;
+    const next = this.sequenceQueue.shift();
+    if (!next) return;
+
     const action = this.actions[next.state];
     if (!action) return;
     const shouldLoop = next.loop !== undefined ? next.loop : true;
@@ -184,7 +186,7 @@ export class AnimationStateMachine {
     this.currentLoopCount = 0;
 
     if (shouldLoop) {
-      const onLoop = (event: any) => {
+      const onLoop = (event: THREE.AnimationMixerEventMap['loop']) => {
         if (event.action === action) {
           this.currentLoopCount++;
           if (this.currentLoopCount >= next.count) {
@@ -196,7 +198,7 @@ export class AnimationStateMachine {
       };
       this.mixer.addEventListener('loop', onLoop);
     } else {
-      const onFinished = (event: any) => {
+      const onFinished = (event: THREE.AnimationMixerEventMap['finished']) => {
         if (event.action === action) {
           this.mixer.removeEventListener('finished', onFinished);
           setTimeout(() => this.playNextInSequence(), this.defaultBlendDuration * 1000);

@@ -25,5 +25,3 @@ export abstract class BaseSpriteSheet {
     return this._height;
   }
 }
-
-

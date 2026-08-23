@@ -1,10 +1,10 @@
-import { useState } from 'react';
-import { CameraPosition, HOTSPOTS, DEFAULT_ROOM_POSITION } from '../../components/room/types';
 import { Button } from '@chakra-ui/react';
-import RoomScene from '@/components/room/RoomScene';
+import Head from 'next/head';
+import { useState } from 'react';
 import { AudioManagerProvider } from '@/components/context/AudioManagerContext';
-import { Cursor2D } from '@/components/Cursor2D';
 import { CursorWithAudioPrompt } from '@/components/room/CursorWithAudioPrompt';
+import RoomScene from '@/components/room/RoomScene';
+import { type CameraPosition, DEFAULT_ROOM_POSITION, HOTSPOTS } from '../../components/room/types';
 
 export default function Room() {
   const [currentView, setCurrentView] = useState<CameraPosition>(DEFAULT_ROOM_POSITION);
@@ -33,23 +33,29 @@ export default function Room() {
   };
 
   return (
-    <div style={{ width: '100vw', height: '100vh' }}>
-      <AudioManagerProvider>
-        {currentHotspotId && !isTransitioning && (
-          <Button onClick={handleExitClick} position={'absolute'} top={'2rem'} left={'2rem'} zIndex={1000}>
-            Go back
-          </Button>
-        )}
+    <>
+      <Head>
+        <title>Saroj Rai | Interactive Room</title>
+        <meta name="description" content="Explore Saroj Rai's interactive 3D portfolio room." />
+      </Head>
+      <div style={{ width: '100vw', height: '100vh' }}>
+        <AudioManagerProvider>
+          {currentHotspotId && !isTransitioning && (
+            <Button onClick={handleExitClick} position={'absolute'} top={'2rem'} left={'2rem'} zIndex={1000}>
+              Go back
+            </Button>
+          )}
 
-        <CursorWithAudioPrompt />
-        <RoomScene
-          currentView={currentView}
-          currentHotspotId={currentHotspotId}
-          isTransitioning={isTransitioning}
-          handleHotspotClick={handleHotspotClick}
-          handleTransitionComplete={handleTransitionComplete}
-        />
-      </AudioManagerProvider>
-    </div>
+          <CursorWithAudioPrompt />
+          <RoomScene
+            currentView={currentView}
+            currentHotspotId={currentHotspotId}
+            isTransitioning={isTransitioning}
+            handleHotspotClick={handleHotspotClick}
+            handleTransitionComplete={handleTransitionComplete}
+          />
+        </AudioManagerProvider>
+      </div>
+    </>
   );
 }

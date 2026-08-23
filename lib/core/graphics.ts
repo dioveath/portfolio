@@ -18,17 +18,14 @@ export default class Graphics {
 
   private init(): void {
     this._canvas = document.getElementById(this._canvasId) as HTMLCanvasElement;
-    if (this._canvas === undefined || this._canvas === null) {
-			// throw new Error(`The canvas with id ${this._canvasId} does not exist.`);
-      this._canvas = document.createElement('canvas') as HTMLCanvasElement;
-			document.body.appendChild(this._canvas);
-      this._canvas.setAttribute('id', this._canvasId);
+    if (!this._canvas) {
+      this._canvas = document.createElement('canvas');
+      document.body.appendChild(this._canvas);
+      this._canvas.id = this._canvasId;
     }
 
-		console.log(`The canvas with id ${this._canvasId} has been initialized.`);
     this._canvas.width = this._width;
     this._canvas.height = this._height;
     this._context = this._canvas.getContext('2d');
-		// this._canvas.remove();
   }
 }

@@ -1,21 +1,16 @@
-import React, { useRef, useEffect } from 'react';
-import { PositionalAudio as PositionalAudioImpl } from '@react-three/drei';
+import { useLoader } from '@react-three/fiber';
+import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 
 interface AmbientAudioProps {
   url: string;
-  // We inject the same listener for all audio
   listener?: THREE.AudioListener;
-
   position?: [number, number, number];
-  isActive: boolean; // If true → fade in; if false → fade out
-  fadeDuration?: number; // In seconds
+  isActive: boolean;
+  fadeDuration?: number;
   loop?: boolean;
   distance?: number;
   autoplay?: boolean;
-
-  // Optional volume (max volume). So if you have multiple layers,
-  // you can set e.g. cityNoiseVolume = 0.3, windVolume = 0.05, etc.
   minVolume?: number;
   maxVolume?: number;
 }
@@ -32,63 +27,53 @@ export function AmbientAudio({
   minVolume = 0,
   maxVolume = 1,
 }: AmbientAudioProps) {
-  const audioRef = useRef<THREE.PositionalAudio>(null);
+  const buffer = useLoader(THREE.AudioLoader, url);
+  const audio = useMemo(() => (listener ? new THREE.PositionalAudio(listener) : null), [listener]);
 
   useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) { 
-      console.log('audio is null')
-      return;
-    }
-    audio.setVolume(maxVolume);
-  }, [listener]);
-
-  // Animate volume changes when `isActive` changes
-  useEffect(() => {
-    const audio = audioRef.current;
     if (!audio) return;
 
-    // Starting volume might be whatever was left from the last fade
+    audio.setBuffer(buffer);
+    audio.setRefDistance(distance);
+    audio.setLoop(loop);
+    audio.setVolume(minVolume);
+
+    if (autoplay && audio.context.state === 'running' && !audio.isPlaying) {
+      audio.play();
+    }
+
+    return () => {
+      if (audio.isPlaying) audio.stop();
+      audio.disconnect();
+    };
+  }, [audio, autoplay, buffer, distance, loop, minVolume]);
+
+  useEffect(() => {
+    if (!audio) return;
+
     const startVolume = audio.getVolume();
     const endVolume = isActive ? maxVolume : minVolume;
     const startTime = performance.now();
+    let animationFrame = 0;
 
-    function fadeVolume(currentTime: number) {
-      const elapsed = (currentTime - startTime) / 1000; // ms → seconds
+    const fadeVolume = (currentTime: number) => {
+      const elapsed = (currentTime - startTime) / 1000;
       const progress = Math.min(elapsed / fadeDuration, 1);
-      const newVolume = startVolume + (endVolume - startVolume) * progress;
-      audio.setVolume(newVolume);
+      audio.setVolume(startVolume + (endVolume - startVolume) * progress);
 
       if (progress < 1) {
-        requestAnimationFrame(fadeVolume);
+        animationFrame = requestAnimationFrame(fadeVolume);
       }
+    };
+
+    animationFrame = requestAnimationFrame(fadeVolume);
+
+    if (isActive && audio.context.state === 'running' && !audio.isPlaying && audio.buffer) {
+      audio.play();
     }
 
-    requestAnimationFrame(fadeVolume);
+    return () => cancelAnimationFrame(animationFrame);
+  }, [audio, fadeDuration, isActive, maxVolume, minVolume]);
 
-    // Start playback if activating
-    if (isActive) {
-      const ctxState = audio.context?.state;
-      if (ctxState === 'running' && !audio.isPlaying) {
-        audio.play();
-      }
-    }
-  }, [isActive, fadeDuration, maxVolume]);
-
-  return (
-    <>
-      {/* We only render PositionalAudio if we have a listener */}
-      {listener && (
-        <PositionalAudioImpl
-          ref={audioRef}
-          args={[listener]} // attach the single shared listener
-          url={url}
-          position={position}
-          distance={distance}
-          loop={loop}
-          autoplay={autoplay}
-        />
-      )}
-    </>
-  );
+  return audio ? <primitive object={audio} position={position} /> : null;
 }

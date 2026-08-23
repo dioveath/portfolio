@@ -1,27 +1,33 @@
-## Saroj Rai's Portfolio Website
+# Saroj Rai's Portfolio Website
 
 <p align="center">
-	<img alt="" src="hide_out.png" width="70%"/>
+  <img alt="Saroj Rai portfolio hideout" src="hide_out.png" width="70%" />
 </p>
 
+## Technologies
 
-## Technologies Used
 - Next.js
+- React
 - Chakra UI
 - Framer Motion
-- Three.js
+- React Three Fiber / Three.js
 
-## Getting Started
+## Requirements
 
-First, run the development server:dsap
+- Node.js 20.19 or newer
+- pnpm 11.22.0
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
+pnpm install
+pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
+## Quality checks
 
-
+```bash
+pnpm check
+```

@@ -1,10 +1,9 @@
-import { useColorModeValue, usePrefersReducedMotion } from '@chakra-ui/react';
-import { motion } from 'framer-motion';
-import { cn } from '../../lib/utils';
+import { motion, useReducedMotion } from 'framer-motion';
+import { useColorModeValue } from './color-mode';
 
 export function FloatingPaths({ position }: { position: number }) {
-  const reduceMotion = usePrefersReducedMotion();
-  const color = useColorModeValue('text-slate-950', 'text-white');
+  const reduceMotion = useReducedMotion();
+  const color = useColorModeValue('#0f172a', '#ffffff');
   const paths = Array.from({ length: 36 }, (_, index) => ({
     id: index,
     d: `M-${380 - index * 5 * position} -${189 + index * 6}C-${380 - index * 5 * position} -${
@@ -18,8 +17,13 @@ export function FloatingPaths({ position }: { position: number }) {
   }));
 
   return (
-    <div className="pointer-events-none absolute inset-0">
-      <svg aria-hidden="true" className={cn('h-full w-full opacity-20', color)} viewBox="0 0 696 316" fill="none">
+    <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+      <svg
+        aria-hidden="true"
+        style={{ width: '100%', height: '100%', opacity: 0.2, color }}
+        viewBox="0 0 696 316"
+        fill="none"
+      >
         {paths.map((path) => (
           <motion.path
             key={path.id}

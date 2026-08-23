@@ -1,8 +1,8 @@
+import type AudioManager from '../core/audio';
+import type Game from '../game/game';
 import Scene from '../game/scene';
-import Game from '../game/game';
-import { PlayerState, PlayerStateMachine } from './player_state_machine';
 import { GameMap } from './map';
-import AudioManager from '../core/audio';
+import { PlayerState, PlayerStateMachine } from './player_state_machine';
 
 export default class ContraGameScene extends Scene {
   private _playerStateMachine: PlayerStateMachine;
@@ -86,36 +86,6 @@ export default class ContraGameScene extends Scene {
     context.fillStyle = 'white';
     const progress = this._map.getLoadingProgress();
     context.fillRect(barX, barY, barWidth * progress, barHeight);
-  }
-
-  private drawDebugPlayer(context: CanvasRenderingContext2D): void {
-    // Get current frame dimensions
-    const playerWidth = 50; // Matching the collision width used in update()
-    const playerHeight = 50; // Using same height as width for consistency
-
-    // Save context state
-    context.save();
-
-    // Set debug rectangle style
-    context.strokeStyle = 'red';
-    context.lineWidth = 2;
-
-    // Draw player bounds rectangle
-    context.strokeRect(
-      Math.round(this._playerX - playerWidth / 2),
-      Math.round(this._playerY - playerHeight / 2),
-      playerWidth,
-      playerHeight
-    );
-
-    // Draw center point
-    context.fillStyle = 'red';
-    context.beginPath();
-    context.arc(Math.round(this._playerX), Math.round(this._playerY), 3, 0, Math.PI * 2);
-    context.fill();
-
-    // Restore context state
-    context.restore();
   }
 
   override async init(): Promise<void> {
@@ -248,13 +218,10 @@ export default class ContraGameScene extends Scene {
         this._playerX - sprite.width,
         this._playerY - sprite.height,
         sprite.width * 2,
-        sprite.height * 2
+        sprite.height * 2,
       );
       context.restore();
     }
-
-    // Draw debug visualization
-    // this.drawDebugPlayer(context);
   }
 
   destroy(): void {}

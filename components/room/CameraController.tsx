@@ -1,7 +1,7 @@
-import { useThree, useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { CameraPosition } from './types';
+import type { CameraPosition } from './types';
 
 interface CameraControllerProps {
   targetPosition: CameraPosition;
@@ -15,17 +15,19 @@ export const CameraController = ({ targetPosition, onTransitionComplete }: Camer
   const { camera } = useThree();
   const currentPos = useRef(camera.position.clone());
   const currentLookAt = useRef(new THREE.Vector3());
+  const currentTarget = useRef(targetPosition);
   const isTransitioning = useRef(false);
 
   useEffect(() => {
+    currentTarget.current = targetPosition;
     isTransitioning.current = true;
   }, [targetPosition]);
 
   useFrame(() => {
     if (!isTransitioning.current) return;
 
-    const targetPos = new THREE.Vector3(...targetPosition.position);
-    const targetLookAt = new THREE.Vector3(...targetPosition.lookAt);
+    const targetPos = new THREE.Vector3(...currentTarget.current.position);
+    const targetLookAt = new THREE.Vector3(...currentTarget.current.lookAt);
 
     currentPos.current.lerp(targetPos, LERP_FACTOR);
     currentLookAt.current.lerp(targetLookAt, LERP_FACTOR);

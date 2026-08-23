@@ -1,5 +1,4 @@
-import { Sprite } from './sprite';
-import { BaseSpriteSheet } from './sprite';
+import type { BaseSpriteSheet, Sprite } from './sprite';
 
 export default class SpriteAnimation {
   private _spriteSheet: BaseSpriteSheet;
@@ -14,9 +13,7 @@ export default class SpriteAnimation {
   constructor(spriteSheet: BaseSpriteSheet, fps: number, sequence: number[] = [], isLoop: boolean = true) {
     this._spriteSheet = spriteSheet;
     this._fps = fps;
-    this._sequence = sequence.length === 0 
-      ? Array.from({ length: spriteSheet.spriteCount }, (_, i) => i) 
-      : sequence;
+    this._sequence = sequence.length === 0 ? Array.from({ length: spriteSheet.spriteCount }, (_, i) => i) : sequence;
     this._currentIndex = 0;
     this._time = 0;
     this._previousTime = 0;
@@ -35,7 +32,7 @@ export default class SpriteAnimation {
 
     if (this._time - this._previousTime >= frameDuration) {
       this._currentIndex++;
-      
+
       if (this._currentIndex >= this._sequence.length) {
         if (this._isLoop) {
           this._currentIndex = 0;
@@ -44,7 +41,7 @@ export default class SpriteAnimation {
           this._isFinished = true;
         }
       }
-      
+
       this._previousTime = this._time;
     }
 

@@ -1,12 +1,12 @@
-import { useGlobalMouse } from '@/utils/hooks/useGlobalMouse';
-import { useInput } from '@/utils/hooks/useInput';
-import { AnimationStateMachine } from '@/utils/three/AnimationStateMachine';
 import { useAnimations } from '@react-three/drei';
 import { useFrame, useLoader } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
-import { clone } from 'three/examples/jsm/utils/SkeletonUtils';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { useGlobalMouse } from '@/utils/hooks/useGlobalMouse';
+import { useInput } from '@/utils/hooks/useInput';
+import { AnimationStateMachine } from '@/utils/three/AnimationStateMachine';
 
 interface RaidenModelProps {
   position: THREE.Vector3;
@@ -23,8 +23,9 @@ export default function RaidenModel({ position }: RaidenModelProps) {
 
 const ModelInstance = () => {
   const gltf = useLoader(GLTFLoader, '/assets/3d/raiden.glb');
-  const clonedScene = useMemo(() => clone(gltf.scene), [gltf]);
-  const { actions, mixer } = useAnimations(gltf.animations, clonedScene);
+  const animations = gltf.animations;
+  const clonedScene = useMemo(() => clone(gltf.scene), [gltf.scene]);
+  const { actions, mixer } = useAnimations(animations, clonedScene);
   const headBoneRef = useRef<THREE.Object3D | null>(null);
   const mouseRef = useGlobalMouse();
   const stateMachineRef = useRef<AnimationStateMachine | null>(null);
@@ -52,19 +53,19 @@ const ModelInstance = () => {
 
     if (actions && mixer) {
       const availableActions: { [key: string]: THREE.AnimationAction } = {};
-      gltf.animations.forEach((animation) => {
+      animations.forEach((animation) => {
         const action = actions[animation.name];
         if (action) {
           availableActions[animation.name] = action;
         }
-      })
+      });
 
       stateMachineRef.current = new AnimationStateMachine(mixer, availableActions, 'kneeling_to_standing');
 
       stateMachineRef.current.addTransition({
         from: ['idle'],
         to: 'kneeling_down',
-        condition: (input) => input.keys['Control'],
+        condition: (input) => input.keys.Control,
         blendDuration: 0.2,
         loop: false,
         lockUntilFinished: true,
@@ -77,18 +78,17 @@ const ModelInstance = () => {
         blendDuration: 0.2,
         loop: false,
         lockUntilFinished: true,
-      })
+      });
 
       stateMachineRef.current.addTransition({
         from: ['kneeling_to_standing'],
         to: 'idle',
         condition: (_input) => true,
         blendDuration: 0.7,
-        loop: true
-      })
+        loop: true,
+      });
     }
-
-  }, [actions, clonedScene]);
+  }, [actions, animations, clonedScene, mixer]);
 
   useFrame(() => {
     if (headBoneRef.current && mouseRef.current) {
@@ -96,12 +96,12 @@ const ModelInstance = () => {
       headBoneRef.current.rotation.y = THREE.MathUtils.lerp(
         headBoneRef.current.rotation.y,
         mouseRef.current.x * maxRotation,
-        0.1
+        0.1,
       );
       headBoneRef.current.rotation.x = THREE.MathUtils.lerp(
         headBoneRef.current.rotation.x,
         -mouseRef.current.y * maxRotation,
-        0.1
+        0.1,
       );
     }
 

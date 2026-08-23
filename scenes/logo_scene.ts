@@ -1,7 +1,7 @@
 import SpriteAnimation from '../lib/game/animation';
-import Game from '../lib/game/game';
+import type Game from '../lib/game/game';
 import Scene from '../lib/game/scene';
-import { Sprite } from '../lib/game/sprite';
+import type { Sprite } from '../lib/game/sprite';
 import SpriteSheet from '../lib/game/sprite_sheet';
 
 export default class LogoScene extends Scene {
@@ -18,7 +18,7 @@ export default class LogoScene extends Scene {
   }
 
   init(): void {
-    let img = new Image();
+    const img = new Image();
     img.src = 'assets/_Run.png';
 
     img.onload = () => {
@@ -27,13 +27,11 @@ export default class LogoScene extends Scene {
       this._isLoaded = true;
     };
   }
-  update(deltaTime: number): void {}
+  update(_deltaTime: number): void {}
 
   render(context: CanvasRenderingContext2D, deltaTime: number): void {
     context.save();
     context.translate(this.width / 2, this.height / 2);
-    // context.fillStyle = "black";
-    // context.fillStyle = "#1A202C";
     context.clearRect(-this.width / 2, -this.height / 2, this.width, this.height);
 
     if (this._isLoaded) {
@@ -60,11 +58,9 @@ export default class LogoScene extends Scene {
       x - sprite.width / 2,
       y - sprite.height / 2,
       sprite.width,
-      sprite.height
+      sprite.height,
     );
   }
 
-  destroy(): void {
-    // throw new Error("Method not implemented.");
-  }
+  destroy(): void {}
 }
