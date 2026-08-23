@@ -1,4 +1,4 @@
-import { Html, useAnimations } from '@react-three/drei/webgpu';
+import { Html, useAnimations } from '@react-three/drei';
 import { type ThreeEvent, useLoader } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type * as THREE from 'three';

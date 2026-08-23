@@ -1,10 +1,34 @@
-import { Html } from '@react-three/drei/webgpu';
+import { Html } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
-import { length, sin, smoothstep, texture, uv, vec2, vec3, vec4 } from 'three/tsl';
-import { MeshBasicNodeMaterial } from 'three/webgpu';
 import NesEmulator from './NesEmulator';
+
+const CRT_VERTEX_SHADER = `
+  varying vec2 vUv;
+
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const CRT_FRAGMENT_SHADER = `
+  uniform sampler2D tDiffuse;
+  uniform vec2 resolution;
+  varying vec2 vUv;
+
+  void main() {
+    vec2 curve = (vUv - 0.5) * vec2(1.1, 1.3);
+    vec2 screenUv = 0.5 + curve * (1.0 - 0.1 * length(curve));
+    float scanline = sin(screenUv.y * resolution.y * 1.5) * 0.1;
+    float red = texture2D(tDiffuse, screenUv + vec2(0.002, 0.0)).r;
+    float green = texture2D(tDiffuse, screenUv).g;
+    float blue = texture2D(tDiffuse, screenUv - vec2(0.002, 0.0)).b;
+    float vignette = 1.0 - smoothstep(0.2, 0.8, length(screenUv - 0.5));
+    gl_FragColor = vec4((vec3(red, green, blue) + scanline) * vignette, 1.0);
+  }
+`;
 
 interface NesEmulatorScreenProps {
   romUrl: string;
@@ -23,28 +47,25 @@ export function NesEmulatorScreen({ romUrl, position }: NesEmulatorScreenProps) 
     nextTexture.generateMipmaps = false;
     return nextTexture;
   }, [canvas]);
-  const material = useMemo(() => {
-    if (!canvasTexture) return null;
-
-    const curve = uv().sub(0.5).mul(vec2(1.1, 1.3));
-    const coordinates = vec2(0.5).add(curve.mul(length(curve).mul(0.1).oneMinus()));
-    const scanline = sin(coordinates.y.mul(360)).mul(0.1);
-    const red = texture(canvasTexture, coordinates.add(vec2(0.002, 0))).r;
-    const green = texture(canvasTexture, coordinates).g;
-    const blue = texture(canvasTexture, coordinates.sub(vec2(0.002, 0))).b;
-    const vignette = smoothstep(0.2, 0.8, length(coordinates.sub(0.5))).oneMinus();
-    const nextMaterial = new MeshBasicNodeMaterial();
-    nextMaterial.colorNode = vec4(vec3(red, green, blue).add(scanline).mul(vignette), 1);
-    return nextMaterial;
-  }, [canvasTexture]);
-
-  useEffect(
-    () => () => {
-      material?.dispose();
-      canvasTexture?.dispose();
-    },
-    [canvasTexture, material],
+  const material = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        uniforms: {
+          tDiffuse: { value: null },
+          resolution: { value: new THREE.Vector2(256, 240) },
+        },
+        vertexShader: CRT_VERTEX_SHADER,
+        fragmentShader: CRT_FRAGMENT_SHADER,
+      }),
+    [],
   );
+
+  useEffect(() => {
+    material.uniforms.tDiffuse.value = canvasTexture;
+    return () => canvasTexture?.dispose();
+  }, [canvasTexture, material]);
+
+  useEffect(() => () => material.dispose(), [material]);
 
   useFrame(() => {
     if (canvasTexture) canvasTexture.needsUpdate = true;
@@ -58,7 +79,7 @@ export function NesEmulatorScreen({ romUrl, position }: NesEmulatorScreenProps) 
 
       <mesh position={position}>
         <planeGeometry args={[2, 1.5]} />
-        {material && <primitive object={material} attach="material" />}
+        {canvasTexture && <primitive object={material} attach="material" />}
       </mesh>
     </>
   );

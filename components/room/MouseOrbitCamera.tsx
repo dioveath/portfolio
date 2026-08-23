@@ -1,4 +1,4 @@
-import { PerspectiveCamera } from '@react-three/drei/webgpu';
+import { PerspectiveCamera } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useRef } from 'react';
 import type * as THREE from 'three';

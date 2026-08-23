@@ -1,4 +1,4 @@
-import { Box, Flex, Image, List, Text, useMediaQuery, Wrap } from '@chakra-ui/react';
+import { Box, Flex, Image, List, Text, Wrap } from '@chakra-ui/react';
 import { motion } from 'framer-motion';
 import dynamic from 'next/dynamic';
 import Head from 'next/head';
@@ -30,8 +30,6 @@ const stagger = {
 };
 
 export default function Home() {
-  const [isDesktop] = useMediaQuery(['(min-width: 1024px)'], { fallback: [false] });
-
   return (
     <>
       <Head>
@@ -65,7 +63,7 @@ export default function Home() {
       </Head>
 
       <Navbar />
-      {isDesktop && <HeroBox3D />}
+      <HeroBox3D />
 
       <Box position="absolute" inset={0} width="100%" height="100%" zIndex={0} overflow="hidden" pointerEvents="none">
         <Meteors number={200} />

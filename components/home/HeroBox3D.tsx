@@ -1,24 +1,22 @@
-import { Box } from '@chakra-ui/react';
-import { PerspectiveCamera, Preload } from '@react-three/drei/webgpu';
+import { Box, useMediaQuery } from '@chakra-ui/react';
+import { PerspectiveCamera } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
-import { useEffect, useState } from 'react';
 import * as THREE from 'three';
 import { useColorMode } from '../ui/color-mode';
 import RaidenModel from './RaidenModel';
 
 export default function HeroBox3D() {
-  const [isHydrated, setIsHydrated] = useState(false);
+  const [isDesktop] = useMediaQuery(['(min-width: 1024px)'], { ssr: false });
   const { colorMode } = useColorMode();
 
-  useEffect(() => {
-    setIsHydrated(true);
-  }, []);
-
-  if (!isHydrated) return null;
+  if (!isDesktop) return null;
 
   return (
     <Box width="100%" height="100%" position="fixed" top="0%" right="0%" pointerEvents="none">
-      <Canvas renderer={{ antialias: true, logarithmicDepthBuffer: true }} style={{ pointerEvents: 'none' }}>
+      <Canvas
+        gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, logarithmicDepthBuffer: true }}
+        style={{ pointerEvents: 'none' }}
+      >
         {colorMode === 'light' && (
           <>
             <pointLight position={[10, 10, 10]} intensity={2} />
@@ -37,7 +35,6 @@ export default function HeroBox3D() {
         )}
 
         <RaidenModel position={new THREE.Vector3(0, 0, 0)} />
-        <Preload all />
         <PerspectiveCamera
           makeDefault
           position={[1, 1.5, 2]}
