@@ -44,10 +44,12 @@ export const ColorModeButton = forwardRef<HTMLButtonElement, ColorModeButtonProp
       <ClientOnly fallback={<Skeleton boxSize="9" />}>
         <IconButton
           onClick={toggleColorMode}
-          variant="ghost"
+          variant="plain"
           aria-label="Toggle color mode"
           size="sm"
           ref={ref}
+          _hover={{ background: 'transparent' }}
+          _active={{ background: 'transparent' }}
           {...props}
         >
           <ColorModeIcon />

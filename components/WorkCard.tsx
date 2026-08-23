@@ -1,9 +1,6 @@
 import { Box, Heading, Image, Link, Stack, Tag, Text } from '@chakra-ui/react';
-import { motion } from 'framer-motion';
 import type { Work } from '../data/works';
 import IconMap from '../utils/icons';
-
-const MotionBox = motion.create(Box);
 
 interface WorkCardProps {
   work: Work;
@@ -11,9 +8,9 @@ interface WorkCardProps {
 
 export default function WorkCard({ work }: WorkCardProps) {
   return (
-    <MotionBox
-      whileHover={{ y: -5 }}
-      transition={{ duration: 0.2 }}
+    <Box
+      transform="translateY(0)"
+      transition="transform 0.2s ease, box-shadow 0.2s ease"
       as="article"
       maxW="sm"
       borderWidth="1px"
@@ -22,7 +19,7 @@ export default function WorkCard({ work }: WorkCardProps) {
       bg="bg.panel"
       borderColor="border"
       boxShadow="sm"
-      _hover={{ boxShadow: 'md' }}
+      _hover={{ transform: 'translateY(-5px)', boxShadow: 'md' }}
     >
       <Image src={work.cover} alt={work.name} height="200px" width="100%" objectFit="cover" />
 
@@ -80,6 +77,6 @@ export default function WorkCard({ work }: WorkCardProps) {
           </Stack>
         </Stack>
       </Box>
-    </MotionBox>
+    </Box>
   );
 }

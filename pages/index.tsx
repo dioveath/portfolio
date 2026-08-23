@@ -15,9 +15,9 @@ const MotionBox = motion.create(Box);
 const MotionFlex = motion.create(Flex);
 const MotionText = motion.create(Text);
 
-const fadeInUp = {
-  initial: { opacity: 0, y: 20 },
-  animate: { opacity: 1, y: 0 },
+const slideInUp = {
+  initial: { y: 20 },
+  animate: { y: 0 },
   transition: { duration: 0.5 },
 };
 
@@ -31,7 +31,7 @@ const stagger = {
 
 export default function Home() {
   return (
-    <>
+    <Box position="relative" minHeight="100vh" isolation="isolate">
       <Head>
         <title>Saroj Rai | Full Stack Engineer & AI Developer</title>
         <meta
@@ -62,16 +62,27 @@ export default function Home() {
         <link rel="canonical" href="https://raisaroj360.com.np" />
       </Head>
 
-      <Navbar />
+      <Navbar zIndex={3} />
       <HeroBox3D />
 
-      <Box position="absolute" inset={0} width="100%" height="100%" zIndex={0} overflow="hidden" pointerEvents="none">
-        <Meteors number={200} />
+      <Box
+        position="absolute"
+        inset={0}
+        width="100%"
+        height="100%"
+        zIndex={0}
+        overflow="hidden"
+        pointerEvents="none"
+        contain="paint"
+      >
+        <Meteors />
         <FloatingPaths position={1} />
       </Box>
 
       <Flex
         as="main"
+        position="relative"
+        zIndex={2}
         minHeight="100vh"
         direction="column"
         maxWidth={PAGE_MAX_WIDTH}
@@ -81,7 +92,7 @@ export default function Home() {
       >
         <Flex flex={1}>
           <Box>
-            <MotionFlex justifyContent="space-between" alignItems="center" {...fadeInUp}>
+            <MotionFlex justifyContent="space-between" alignItems="center" {...slideInUp}>
               <Box>
                 <MotionText
                   fontSize="4xl"
@@ -90,11 +101,11 @@ export default function Home() {
                   gradientFrom="red.400"
                   gradientTo="red.700"
                   bgClip="text"
-                  {...fadeInUp}
+                  {...slideInUp}
                 >
                   Saroj Rai
                 </MotionText>
-                <MotionText fontSize="xl" fontWeight="500" color="fg.muted" {...fadeInUp}>
+                <MotionText fontSize="xl" fontWeight="500" color="fg.muted" {...slideInUp}>
                   Full Stack Engineer
                 </MotionText>
                 <Wrap gap="4rem" marginTop="1rem">
@@ -102,7 +113,8 @@ export default function Home() {
                     <Box
                       as={BsGithub}
                       boxSize="30px"
-                      transition="all 0.3s ease"
+                      transform="translateY(0)"
+                      transition="transform 0.3s ease, color 0.3s ease"
                       _hover={{ transform: 'translateY(-2px)', color: 'red.400' }}
                     />
                   </Link>
@@ -115,7 +127,8 @@ export default function Home() {
                     <Box
                       as={BsLinkedin}
                       boxSize="30px"
-                      transition="all 0.3s ease"
+                      transform="translateY(0)"
+                      transition="transform 0.3s ease, color 0.3s ease"
                       _hover={{ transform: 'translateY(-2px)', color: 'blue.400' }}
                     />
                   </Link>
@@ -126,6 +139,7 @@ export default function Home() {
                 src="/assets/profile.png"
                 height={{ base: '160px', md: '200px' }}
                 borderRadius="full"
+                transform="scale(1)"
                 transition="transform 0.3s ease"
                 _hover={{ transform: 'scale(1.05)' }}
               />
@@ -141,7 +155,7 @@ export default function Home() {
             />
 
             <MotionBox {...stagger}>
-              <MotionBox {...fadeInUp}>
+              <MotionBox {...slideInUp}>
                 <Text fontSize={{ base: 'md', md: 'lg' }} letterSpacing="wide" mb="6" fontWeight="normal">
                   I build robust, scalable systems using modern tools (TypeScript/Python/LLMs), merging technical
                   expertise with AI innovation to deliver powerful solutions and real-world results.
@@ -182,6 +196,6 @@ export default function Home() {
 
         <Footer />
       </Flex>
-    </>
+    </Box>
   );
 }

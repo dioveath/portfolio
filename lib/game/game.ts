@@ -11,6 +11,8 @@ export default class Game {
   private _input: Input;
   private _audio: AudioManager;
   private _inputEnabled: boolean;
+  private _frameDuration: number | null;
+  private _previousTime: number;
 
   private _width: number;
   private _height: number;
@@ -32,9 +34,11 @@ export default class Game {
     return this._audio;
   }
 
-  constructor(canvasId: string, width: number, height: number, inputEnabled: boolean = true) {
+  constructor(canvasId: string, width: number, height: number, inputEnabled: boolean = true, frameRate?: number) {
     this._width = width;
     this._inputEnabled = inputEnabled;
+    this._frameDuration = frameRate ? 1000 / frameRate : null;
+    this._previousTime = performance.now();
     this._height = height;
     this._graphics = new Graphics(canvasId, this._width, this._height);
     this._input = new Input();
@@ -78,22 +82,25 @@ export default class Game {
     }
   }
 
-  private _previousTime: number = Date.now();
-
   public gameLoop(): void {
-    const deltaTime: number = (performance.now() - this._previousTime) / 1000;
-    this._previousTime = performance.now();
+    const currentTime = performance.now();
+    const elapsed = currentTime - this._previousTime;
 
-    for (let i = 0; i < this._scenes.length; i++) {
-      this._scenes[i].update(deltaTime);
-    }
+    if (this._frameDuration === null || elapsed >= this._frameDuration) {
+      const deltaTime = elapsed / 1000;
+      this._previousTime = this._frameDuration === null ? currentTime : currentTime - (elapsed % this._frameDuration);
 
-    for (let i = 0; i < this._scenes.length; i++) {
-      this._scenes[i].render(this._graphics.context, deltaTime);
-    }
+      for (let i = 0; i < this._scenes.length; i++) {
+        this._scenes[i].update(deltaTime);
+      }
 
-    if (this._canvasTexture) {
-      this._canvasTexture.needsUpdate = true;
+      for (let i = 0; i < this._scenes.length; i++) {
+        this._scenes[i].render(this._graphics.context, deltaTime);
+      }
+
+      if (this._canvasTexture) {
+        this._canvasTexture.needsUpdate = true;
+      }
     }
 
     this._loopId = requestAnimationFrame(this.gameLoop.bind(this));

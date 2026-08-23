@@ -10,7 +10,7 @@ export default function Logo() {
   useEffect(() => {
     if (!canvas.current) return;
 
-    const game = new Game(canvas.current.id, 40, 40, false);
+    const game = new Game(canvas.current.id, 40, 40, false, 8);
     const logoScene = new LogoScene(game, 'Logo Scene', game.width, game.height);
 
     game.addScene(logoScene);
@@ -22,7 +22,7 @@ export default function Logo() {
   return (
     <Link href="/" scroll={false}>
       <Flex as="span" align="center" py="10px" fontSize="18px" fontWeight="700" lineHeight="20px">
-        <canvas id="logoCanvas" ref={canvas} />
+        <canvas id="logoCanvas" ref={canvas} style={{ contain: 'paint' }} />
         <Text as="span" fontFamily="NesFont, Consolas, monospace" fontSize="sm" ml={3}>
           Saroj Rai
         </Text>

@@ -87,15 +87,16 @@ export default function Navbar({ path, ...boxProps }: NavbarProps) {
       left={0}
       as="nav"
       width="100%"
-      background="rgba(255, 255, 255, 0.5)"
-      css={{ backdropFilter: 'blur(10px)' }}
+      background="gray.50"
       shadow="sm"
       zIndex={1}
+      isolation="isolate"
+      contain="paint"
       borderBottomWidth="1px"
       borderBottomStyle="solid"
       borderColor="gray.200"
       _dark={{
-        background: 'rgba(0, 0, 0, 0.5)',
+        background: '#111111',
         borderBottomWidth: '0',
         borderColor: 'transparent',
         boxShadow: 'none',

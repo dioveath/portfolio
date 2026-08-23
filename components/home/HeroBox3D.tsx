@@ -12,9 +12,10 @@ export default function HeroBox3D() {
   if (!isDesktop) return null;
 
   return (
-    <Box width="100%" height="100%" position="fixed" top="0%" right="0%" pointerEvents="none">
+    <Box position="fixed" inset={0} zIndex={1} pointerEvents="none" contain="paint">
       <Canvas
-        gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, logarithmicDepthBuffer: true }}
+        dpr={1}
+        gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping }}
         style={{ pointerEvents: 'none' }}
       >
         {colorMode === 'light' && (

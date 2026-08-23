@@ -1,18 +1,21 @@
 import { chakra } from '@chakra-ui/react';
-import { motion } from 'framer-motion';
 
 export function FloatingPaths({ position }: { position: number }) {
-  const paths = Array.from({ length: 36 }, (_, index) => ({
-    id: index,
-    d: `M-${380 - index * 5 * position} -${189 + index * 6}C-${380 - index * 5 * position} -${
-      189 + index * 6
-    } -${312 - index * 5 * position} ${216 - index * 6} ${152 - index * 5 * position} ${
-      343 - index * 6
-    }C${616 - index * 5 * position} ${470 - index * 6} ${684 - index * 5 * position} ${
-      875 - index * 6
-    } ${684 - index * 5 * position} ${875 - index * 6}`,
-    width: 0.5 + index * 0.03,
-  }));
+  const paths = Array.from({ length: 12 }, (_, index) => {
+    const pathIndex = index * 3;
+
+    return {
+      id: pathIndex,
+      d: `M-${380 - pathIndex * 5 * position} -${189 + pathIndex * 6}C-${380 - pathIndex * 5 * position} -${
+        189 + pathIndex * 6
+      } -${312 - pathIndex * 5 * position} ${216 - pathIndex * 6} ${152 - pathIndex * 5 * position} ${
+        343 - pathIndex * 6
+      }C${616 - pathIndex * 5 * position} ${470 - pathIndex * 6} ${684 - pathIndex * 5 * position} ${
+        875 - pathIndex * 6
+      } ${684 - pathIndex * 5 * position} ${875 - pathIndex * 6}`,
+      width: 0.5 + pathIndex * 0.03,
+    };
+  });
 
   return (
     <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
@@ -26,19 +29,12 @@ export function FloatingPaths({ position }: { position: number }) {
         fill="none"
       >
         {paths.map((path) => (
-          <motion.path
+          <path
             key={path.id}
             d={path.d}
             stroke="currentColor"
             strokeWidth={path.width}
             strokeOpacity={0.1 + path.id * 0.03}
-            initial={{ pathLength: 0.3, opacity: 0.6 }}
-            animate={{
-              pathLength: 1,
-              opacity: [0.3, 0.6, 0.3],
-              pathOffset: [0, 1, 0],
-            }}
-            transition={{ duration: 20 + (path.id % 10), repeat: Infinity, ease: 'linear' }}
           />
         ))}
       </chakra.svg>
