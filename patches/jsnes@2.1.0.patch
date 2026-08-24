@@ -1,0 +1,198 @@
+diff --git a/src/browser/frame-timer.js b/src/browser/frame-timer.js
+index cfc5dd5241da485893645f82bbdb4228eae5db90..d5ddab9523725ee71b1008f4845f5b58a8f88a8b 100755
+--- a/src/browser/frame-timer.js
++++ b/src/browser/frame-timer.js
+@@ -15,12 +15,14 @@ export default class FrameTimer {
+     // Run on animation frame
+     this.onWriteFrame = props.onWriteFrame;
+     this.onAnimationFrame = this.onAnimationFrame.bind(this);
+-    this.running = true;
++    this.running = false;
+     this.interval = 1e3 / FPS;
+     this.lastFrameTime = false;
++    this.timeoutIDs = new Set();
+   }
+ 
+   start() {
++    if (this.running) return;
+     this.running = true;
+     this.requestAnimationFrame();
+   }
+@@ -28,6 +30,8 @@ export default class FrameTimer {
+   stop() {
+     this.running = false;
+     if (this._requestID) window.cancelAnimationFrame(this._requestID);
++    for (const timeoutID of this.timeoutIDs) window.clearTimeout(timeoutID);
++    this.timeoutIDs.clear();
+     this.lastFrameTime = false;
+   }
+ 
+@@ -36,11 +40,13 @@ export default class FrameTimer {
+   }
+ 
+   generateFrame() {
++    if (!this.running) return;
+     this.onGenerateFrame();
+     this.lastFrameTime += this.interval;
+   }
+ 
+   onAnimationFrame = (time) => {
++    if (!this.running) return;
+     this.requestAnimationFrame();
+     // how many ms after 60fps frame time
+     let excess = time % this.interval;
+@@ -60,7 +66,7 @@ export default class FrameTimer {
+     );
+ 
+     // This can happen a lot on a 144Hz display
+-    if (numFrames === 0) {
++    if (numFrames <= 0) {
+       return;
+     }
+ 
+@@ -74,12 +80,11 @@ export default class FrameTimer {
+     // until next frame draw
+     let timeToNextFrame = this.interval - excess;
+     for (let i = 1; i < numFrames; i++) {
+-      setTimeout(
+-        () => {
+-          this.generateFrame();
+-        },
+-        (i * timeToNextFrame) / numFrames,
+-      );
++      const timeoutID = window.setTimeout(() => {
++        this.timeoutIDs.delete(timeoutID);
++        this.generateFrame();
++      }, (i * timeToNextFrame) / numFrames);
++      this.timeoutIDs.add(timeoutID);
+     }
+     if (numFrames > 1 && debugEnabled) {
+       console.log("SKIP", numFrames - 1, this.lastFrameTime);
+diff --git a/src/browser/index.js b/src/browser/index.js
+index c14858e196b8f5d609e4d24d3154228f8e304241..b01e2a6b2384855efb89c9421cb35f9ad34c57fb 100755
+--- a/src/browser/index.js
++++ b/src/browser/index.js
+@@ -46,24 +46,7 @@ export default class Browser {
+     this._screen.fitInParent();
+ 
+     // Create speakers
+-    this._speakers = new Speakers({
+-      onBufferUnderrun: () => {
+-        // Generate extra frames so audio remains consistent. This happens for
+-        // a variety of reasons:
+-        // - Frame rate is not quite 60fps, so sometimes buffer empties
+-        // - Page is not visible, so requestAnimationFrame doesn't get fired.
+-        //   In this case emulator still runs at full speed, but timing is
+-        //   done by audio instead of requestAnimationFrame.
+-        // - System can't run emulator at full speed. In this case it'll stop
+-        //    firing requestAnimationFrame.
+-        debug("Buffer underrun, running extra frames to catch up");
+-
+-        // The NES produces ~800 samples per frame at 48kHz. Run two frames
+-        // to ensure the worklet buffer is refilled.
+-        this._frameTimer.generateFrame();
+-        this._frameTimer.generateFrame();
+-      },
+-    });
++    this._speakers = new Speakers({});
+ 
+     // Create NES
+     this.nes = new NES({
+diff --git a/src/browser/speakers.js b/src/browser/speakers.js
+index d1f353a50d7aa972c6be6e7d89d96281a9cd13ab..32e53899a0f93b5b64a22e9f523489f29d88f00a 100755
+--- a/src/browser/speakers.js
++++ b/src/browser/speakers.js
+@@ -83,7 +83,7 @@ const BATCH_SIZE = 128;
+ export default class Speakers {
+   constructor({ onBufferUnderrun }) {
+     this.onBufferUnderrun = onBufferUnderrun;
+-    this.audioCtx = null;
++    this.audioCtx = window.AudioContext ? new window.AudioContext() : null;
+     this.node = null;
+     this.batchL = new Float32Array(BATCH_SIZE);
+     this.batchR = new Float32Array(BATCH_SIZE);
+@@ -91,10 +91,7 @@ export default class Speakers {
+   }
+ 
+   getSampleRate() {
+-    if (this.audioCtx) {
+-      return this.audioCtx.sampleRate;
+-    }
+-    return 44100;
++    return this.audioCtx?.sampleRate ?? 48000;
+   }
+ 
+   // start() is async because audioWorklet.addModule() returns a promise.
+@@ -104,14 +101,26 @@ export default class Speakers {
+     if (!window.AudioContext) {
+       return;
+     }
+-    this.audioCtx = new window.AudioContext();
++    if (!this.audioCtx || this.audioCtx.state === "closed") {
++      this.audioCtx = new window.AudioContext();
++    }
+ 
++    const audioCtx = this.audioCtx;
+     const blob = new Blob([workletCode], { type: "application/javascript" });
+     const workletUrl = URL.createObjectURL(blob);
+-    await this.audioCtx.audioWorklet.addModule(workletUrl);
+-    URL.revokeObjectURL(workletUrl);
+ 
+-    this.node = new AudioWorkletNode(this.audioCtx, "nes-audio-processor", {
++    try {
++      await audioCtx.audioWorklet.addModule(workletUrl);
++    } catch (error) {
++      if (audioCtx.state !== "closed") console.error(error);
++      return;
++    } finally {
++      URL.revokeObjectURL(workletUrl);
++    }
++
++    if (this.audioCtx !== audioCtx || audioCtx.state === "closed") return;
++
++    this.node = new AudioWorkletNode(audioCtx, "nes-audio-processor", {
+       outputChannelCount: [2],
+     });
+ 
+@@ -121,15 +130,15 @@ export default class Speakers {
+       }
+     };
+ 
+-    this.node.connect(this.audioCtx.destination);
++    this.node.connect(audioCtx.destination);
+ 
+     // Chrome and other browsers require a user gesture before AudioContext can
+     // start. If suspended, resume on the first user interaction.
+     // See https://github.com/bfirsh/jsnes/issues/368
+-    if (this.audioCtx.state === "suspended") {
++    if (audioCtx.state === "suspended") {
+       this._resumeOnInteraction = () => {
+-        if (this.audioCtx) {
+-          this.audioCtx.resume();
++        if (this.audioCtx === audioCtx) {
++          audioCtx.resume();
+         }
+         this._removeResumeListeners();
+       };
+diff --git a/src/browser.d.ts b/src/browser.d.ts
+index f864620922a343e9821375dc5dc6981066d49c51..cf9b9a59479d92ff808190129a124f42fbbe2411 100755
+--- a/src/browser.d.ts
++++ b/src/browser.d.ts
+@@ -4,7 +4,7 @@ export interface BrowserOptions {
+   /** The container element to render into. */
+   container: HTMLElement;
+   /** ROM data to load immediately. If omitted, call loadROM() then start(). */
+-  romData?: string | null;
++  romData?: string | Uint8Array | ArrayBuffer | null;
+   /** Called when the emulator encounters an error during frame execution. */
+   onError?: (error: Error) => void;
+   /** Called when battery-backed SRAM is written. */
+@@ -35,7 +35,7 @@ export class Browser {
+   /** Pause emulation. */
+   stop(): void;
+   /** Load a new ROM and start emulation. */
+-  loadROM(data: string): void;
++  loadROM(data: string | Uint8Array | ArrayBuffer): void;
+   /** Re-layout the canvas to fill its container. */
+   fitInParent(): void;
+   /** Get a screenshot as an HTMLImageElement. */

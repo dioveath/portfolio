@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  jsnes@2.1.0: 6403f819f7829e973f44252f2527ddf5c933208c16b43ed91ecb0a8999bcd453
+
 importers:
 
   .:
@@ -28,7 +31,7 @@ importers:
         version: 13.1.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       jsnes:
         specifier: ^2.1.0
-        version: 2.1.0
+        version: 2.1.0(patch_hash=6403f819f7829e973f44252f2527ddf5c933208c16b43ed91ecb0a8999bcd453)
       next:
         specifier: ^16.3.2
         version: 16.3.2(@babel/core@7.29.7(supports-color@7.2.0))(@types/node@26.2.0)(babel-plugin-macros@3.1.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -2903,7 +2906,7 @@ snapshots:
 
   jsesc@3.1.0: {}
 
-  jsnes@2.1.0: {}
+  jsnes@2.1.0(patch_hash=6403f819f7829e973f44252f2527ddf5c933208c16b43ed91ecb0a8999bcd453): {}
 
   json-parse-even-better-errors@2.3.1: {}
 

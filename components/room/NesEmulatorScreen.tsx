@@ -37,6 +37,7 @@ interface NesEmulatorScreenProps {
 
 export function NesEmulatorScreen({ romUrl, position }: NesEmulatorScreenProps) {
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
+  const [error, setError] = useState<Error | null>(null);
   const canvasTexture = useMemo(() => {
     if (!canvas) return null;
 
@@ -74,13 +75,35 @@ export function NesEmulatorScreen({ romUrl, position }: NesEmulatorScreenProps) 
   return (
     <>
       <Html prepend>
-        <NesEmulator romUrl={romUrl} canvasId="nes-canvas" onCanvasReady={setCanvas} />
+        <NesEmulator romUrl={romUrl} onCanvasReady={setCanvas} onError={setError} />
       </Html>
 
       <mesh position={position}>
         <planeGeometry args={[2, 1.5]} />
-        {canvasTexture && <primitive object={material} attach="material" />}
+        {canvasTexture ? (
+          <primitive object={material} attach="material" />
+        ) : (
+          <meshBasicMaterial color={error ? '#240000' : '#000000'} />
+        )}
       </mesh>
+
+      {!canvasTexture && (
+        <Html position={position} center style={{ pointerEvents: 'none', textAlign: 'center' }}>
+          <div
+            title={error?.message}
+            style={{
+              width: '12rem',
+              color: error ? '#ff6b6b' : '#ffffff',
+              fontFamily: 'NesFont, monospace',
+              fontSize: '0.65rem',
+              lineHeight: 1.6,
+              textShadow: '0 1px 2px #000000',
+            }}
+          >
+            {error ? 'NES unavailable' : 'Loading NES...'}
+          </div>
+        </Html>
+      )}
     </>
   );
 }

@@ -1,2 +1,4 @@
 allowBuilds:
   sharp: true
+patchedDependencies:
+  jsnes@2.1.0: patches/jsnes@2.1.0.patch

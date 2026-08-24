@@ -1,145 +1,82 @@
-import { type ButtonKey, Controller, type ControllerId, NES } from 'jsnes';
+import { Browser, type ButtonKey, Controller, type ControllerId } from 'jsnes';
 import { useEffect, useRef } from 'react';
 
-const SCREEN_WIDTH = 256;
-const SCREEN_HEIGHT = 240;
-const FRAMEBUFFER_SIZE = SCREEN_WIDTH * SCREEN_HEIGHT;
-const AUDIO_BUFFERING = 512;
-const SAMPLE_COUNT = 4 * 1024;
-const SAMPLE_MASK = SAMPLE_COUNT - 1;
+const romCache = new Map<string, Promise<ArrayBuffer>>();
+
+const keyboard = {
+  9: [1, Controller.BUTTON_SELECT, 'Tab'],
+  13: [1, Controller.BUTTON_START, 'Enter'],
+  37: [1, Controller.BUTTON_LEFT, 'Left'],
+  38: [1, Controller.BUTTON_UP, 'Up'],
+  39: [1, Controller.BUTTON_RIGHT, 'Right'],
+  40: [1, Controller.BUTTON_DOWN, 'Down'],
+  65: [1, Controller.BUTTON_A, 'A'],
+  79: [1, Controller.BUTTON_B, 'O'],
+  81: [1, Controller.BUTTON_A, 'Q'],
+  83: [1, Controller.BUTTON_B, 'S'],
+} satisfies Record<number, [ControllerId, ButtonKey, string]>;
 
 interface NesEmulatorProps {
   romUrl: string;
-  canvasId?: string;
-  onCanvasReady?: (canvas: HTMLCanvasElement | null) => void;
+  onCanvasReady: (canvas: HTMLCanvasElement | null) => void;
+  onError: (error: Error) => void;
 }
 
-function getButton(code: string): ButtonKey | null {
-  switch (code) {
-    case 'ArrowUp':
-      return Controller.BUTTON_UP;
-    case 'ArrowDown':
-      return Controller.BUTTON_DOWN;
-    case 'ArrowLeft':
-      return Controller.BUTTON_LEFT;
-    case 'ArrowRight':
-      return Controller.BUTTON_RIGHT;
-    case 'KeyA':
-    case 'KeyQ':
-      return Controller.BUTTON_A;
-    case 'KeyS':
-    case 'KeyO':
-      return Controller.BUTTON_B;
-    case 'Tab':
-      return Controller.BUTTON_SELECT;
-    case 'Enter':
-      return Controller.BUTTON_START;
-    default:
-      return null;
-  }
-}
-
-export default function NesEmulator({ romUrl, canvasId = 'nes-emulator-canvas', onCanvasReady }: NesEmulatorProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+export default function NesEmulator({ romUrl, onCanvasReady, onError }: NesEmulatorProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    const context = canvas?.getContext('2d');
-    if (!canvas || !context) return;
+    const container = containerRef.current;
+    if (!container) return;
 
-    canvas.id = canvasId;
-    context.fillStyle = 'black';
-    context.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-    const image = context.getImageData(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-    const frameBuffer = new ArrayBuffer(image.data.length);
-    const frameBuffer8 = new Uint8ClampedArray(frameBuffer);
-    const frameBuffer32 = new Uint32Array(frameBuffer);
-    const audioSamplesLeft = new Float32Array(SAMPLE_COUNT);
-    const audioSamplesRight = new Float32Array(SAMPLE_COUNT);
-    let audioWriteCursor = 0;
-    let audioReadCursor = 0;
-    let animationFrame = 0;
+    let active = true;
+    let emulator: Browser | null = null;
+    let romRequest = romCache.get(romUrl);
 
-    const audioContext = new AudioContext();
-    const scriptProcessor = audioContext.createScriptProcessor(AUDIO_BUFFERING, 0, 2);
-
-    const nes = new NES({
-      onFrame: (frameBuffer24) => {
-        for (let index = 0; index < FRAMEBUFFER_SIZE; index++) {
-          frameBuffer32[index] = 0xff000000 | frameBuffer24[index];
-        }
-      },
-      onAudioSample: (left, right) => {
-        audioSamplesLeft[audioWriteCursor] = left;
-        audioSamplesRight[audioWriteCursor] = right;
-        audioWriteCursor = (audioWriteCursor + 1) & SAMPLE_MASK;
-      },
-    });
-
-    const remainingAudio = () => (audioWriteCursor - audioReadCursor) & SAMPLE_MASK;
-
-    scriptProcessor.onaudioprocess = (event) => {
-      const output = event.outputBuffer;
-      if (remainingAudio() < AUDIO_BUFFERING) nes.frame();
-
-      const left = output.getChannelData(0);
-      const right = output.getChannelData(1);
-      for (let index = 0; index < output.length; index++) {
-        const sourceIndex = (audioReadCursor + index) & SAMPLE_MASK;
-        left[index] = audioSamplesLeft[sourceIndex];
-        right[index] = audioSamplesRight[sourceIndex];
-      }
-      audioReadCursor = (audioReadCursor + output.length) & SAMPLE_MASK;
-    };
-    scriptProcessor.connect(audioContext.destination);
-
-    const drawFrame = () => {
-      image.data.set(frameBuffer8);
-      context.putImageData(image, 0, 0);
-      animationFrame = requestAnimationFrame(drawFrame);
-    };
-
-    const handleKeyboard = (callback: (controller: ControllerId, button: ButtonKey) => void, event: KeyboardEvent) => {
-      const button = getButton(event.code);
-      if (button === null) return;
-      event.preventDefault();
-      callback(1, button);
-    };
-    const handleKeyDown = (event: KeyboardEvent) => handleKeyboard(nes.buttonDown, event);
-    const handleKeyUp = (event: KeyboardEvent) => handleKeyboard(nes.buttonUp, event);
-    const resumeAudio = () => {
-      if (audioContext.state === 'suspended') void audioContext.resume();
-    };
-
-    const abortController = new AbortController();
-    const loadRom = async () => {
-      try {
-        const response = await fetch(romUrl, { signal: abortController.signal });
+    if (!romRequest) {
+      romRequest = fetch(romUrl).then((response) => {
         if (!response.ok) throw new Error(`Unable to load ROM (${response.status})`);
-        nes.loadROM(await response.arrayBuffer());
-        drawFrame();
-      } catch (error) {
-        if (!abortController.signal.aborted) console.error('Error loading ROM:', error);
-      }
-    };
+        return response.arrayBuffer();
+      });
+      romCache.set(romUrl, romRequest);
+      void romRequest.catch(() => {
+        if (romCache.get(romUrl) === romRequest) romCache.delete(romUrl);
+      });
+    }
 
-    onCanvasReady?.(canvas);
-    document.addEventListener('keydown', handleKeyDown);
-    document.addEventListener('keyup', handleKeyUp);
-    document.addEventListener('pointerdown', resumeAudio);
-    void loadRom();
+    void romRequest
+      .then((romData) => {
+        if (!active) return;
+
+        emulator = new Browser({
+          container,
+          romData,
+          onError: (error) => {
+            if (!active) return;
+            onCanvasReady(null);
+            onError(error);
+          },
+        });
+        emulator.keyboard.setKeys(keyboard);
+
+        const canvas = container.querySelector('canvas');
+        if (!canvas) throw new Error('NES canvas was not created');
+        onCanvasReady(canvas);
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        emulator?.destroy();
+        emulator = null;
+        onCanvasReady(null);
+        onError(error instanceof Error ? error : new Error('Unable to start NES emulator'));
+      });
 
     return () => {
-      abortController.abort();
-      cancelAnimationFrame(animationFrame);
-      document.removeEventListener('keydown', handleKeyDown);
-      document.removeEventListener('keyup', handleKeyUp);
-      document.removeEventListener('pointerdown', resumeAudio);
-      scriptProcessor.disconnect();
-      void audioContext.close();
-      onCanvasReady?.(null);
+      active = false;
+      onCanvasReady(null);
+      emulator?.destroy();
     };
-  }, [canvasId, onCanvasReady, romUrl]);
+  }, [onCanvasReady, onError, romUrl]);
 
-  return <canvas ref={canvasRef} width={SCREEN_WIDTH} height={SCREEN_HEIGHT} style={{ display: 'none' }} />;
+  return <div ref={containerRef} aria-hidden="true" style={{ display: 'none' }} />;
 }
