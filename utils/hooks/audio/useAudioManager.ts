@@ -10,11 +10,16 @@ export function useAudioManager() {
     const { context } = audioListener;
 
     const updateAudioState = () => setAudioState(context.state);
-    const resumeAudioContext = async () => {
-      if (context.state === 'suspended') {
-        await context.resume();
+    const resumeAudioContext = () => {
+      if (context.state !== 'suspended') {
+        updateAudioState();
+        return;
       }
-      updateAudioState();
+
+      void context
+        .resume()
+        .catch((error: unknown) => console.error('Unable to resume room audio:', error))
+        .finally(updateAudioState);
     };
 
     setListener(audioListener);
@@ -25,7 +30,7 @@ export function useAudioManager() {
     return () => {
       document.removeEventListener('pointerdown', resumeAudioContext);
       context.removeEventListener('statechange', updateAudioState);
-      if (context.state !== 'closed') void context.close();
+      audioListener.gain.disconnect();
     };
   }, []);
 

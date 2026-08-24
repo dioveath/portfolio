@@ -3,5 +3,5 @@ import { useAudioManagerContext } from '../context/AudioManagerContext';
 
 export function CursorWithAudioPrompt() {
   const { audioState } = useAudioManagerContext();
-  return <Cursor2D isPromptActive={audioState === 'suspended'} />;
+  return <Cursor2D isPromptActive={audioState !== null && audioState !== 'running'} />;
 }

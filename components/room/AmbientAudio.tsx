@@ -5,6 +5,7 @@ import * as THREE from 'three';
 interface AmbientAudioProps {
   url: string;
   listener?: THREE.AudioListener;
+  audioState: AudioContextState | null;
   position?: [number, number, number];
   isActive: boolean;
   fadeDuration?: number;
@@ -18,6 +19,7 @@ interface AmbientAudioProps {
 export function AmbientAudio({
   url,
   listener,
+  audioState,
   position = [0, 0, 0],
   isActive,
   fadeDuration = 1,
@@ -38,15 +40,15 @@ export function AmbientAudio({
     audio.setLoop(loop);
     audio.setVolume(minVolume);
 
-    if (autoplay && audio.context.state === 'running' && !audio.isPlaying) {
-      audio.play();
-    }
+    // React Strict Mode replays effects in development. Reconnect the panner
+    // so each setup fully reverses the previous cleanup.
+    audio.panner.connect(audio.gain);
 
     return () => {
       if (audio.isPlaying) audio.stop();
       audio.disconnect();
     };
-  }, [audio, autoplay, buffer, distance, loop, minVolume]);
+  }, [audio, buffer, distance, loop, minVolume]);
 
   useEffect(() => {
     if (!audio) return;
@@ -68,12 +70,13 @@ export function AmbientAudio({
 
     animationFrame = requestAnimationFrame(fadeVolume);
 
-    if (isActive && audio.context.state === 'running' && !audio.isPlaying && audio.buffer) {
-      audio.play();
-    }
-
     return () => cancelAnimationFrame(animationFrame);
   }, [audio, fadeDuration, isActive, maxVolume, minVolume]);
+
+  useEffect(() => {
+    if (!audio || !autoplay || !isActive || audioState !== 'running' || !audio.buffer || audio.isPlaying) return;
+    audio.play();
+  }, [audio, audioState, autoplay, isActive]);
 
   return audio ? <primitive object={audio} position={position} /> : null;
 }
