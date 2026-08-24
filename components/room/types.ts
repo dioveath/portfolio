@@ -5,7 +5,7 @@ export interface CameraPosition {
   readonly lookAt: Vector3;
 }
 
-export interface Hotspot {
+interface HotspotDefinition {
   readonly id: string;
   readonly position: Vector3;
   readonly name: string;
@@ -42,7 +42,7 @@ const EXIT_ROOM_POSITION: CameraPosition = {
   lookAt: [-4, -4, -1],
 };
 
-export const HOTSPOTS: readonly Hotspot[] = [
+export const HOTSPOTS = [
   {
     id: 'video_game',
     position: [0.4, 0.5, 2.7],
@@ -73,4 +73,10 @@ export const HOTSPOTS: readonly Hotspot[] = [
     name: 'Exit Room',
     cameraPosition: EXIT_ROOM_POSITION,
   },
-];
+] as const satisfies readonly HotspotDefinition[];
+
+export type HotspotId = (typeof HOTSPOTS)[number]['id'];
+
+export type Hotspot = Omit<HotspotDefinition, 'id'> & {
+  readonly id: HotspotId;
+};

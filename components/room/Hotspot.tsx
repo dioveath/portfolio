@@ -3,10 +3,10 @@ import { type ThreeEvent, useLoader } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import type { Hotspot as HotspotType } from './types';
+import type { HotspotId, Hotspot as HotspotType } from './types';
 
 interface HotspotProps extends Omit<HotspotType, 'cameraPosition'> {
-  onClick: (id: string) => void;
+  onClick: (id: HotspotId) => void;
 }
 
 const labelStyles = {

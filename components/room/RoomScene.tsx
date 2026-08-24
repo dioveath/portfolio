@@ -9,15 +9,15 @@ import WindowsPC3DScreen from './PCScreen';
 import { RoomAmbientAudioLayers } from './RoomAmbientAudioLayers';
 import { RoomModel } from './RoomModel';
 import SkySphere from './SkySphere';
-import type { CameraPosition } from './types';
+import type { CameraPosition, HotspotId } from './types';
 import { HOTSPOTS } from './types';
 import { VideoGameScreen } from './VideoGame';
 
 type RoomSceneProps = {
   currentView: CameraPosition;
-  currentHotspotId: string | null;
+  currentHotspotId: HotspotId | null;
   isTransitioning: boolean;
-  handleHotspotClick: (id: string) => void;
+  handleHotspotClick: (id: HotspotId) => void;
   handleTransitionComplete: () => void;
 };
 
