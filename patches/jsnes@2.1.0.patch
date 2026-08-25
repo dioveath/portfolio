@@ -41,9 +41,16 @@ index cfc5dd5241da485893645f82bbdb4228eae5db90..d5ddab9523725ee71b1008f4845f5b58
      this.requestAnimationFrame();
      // how many ms after 60fps frame time
      let excess = time % this.interval;
-@@ -60,7 +66,7 @@ export default class FrameTimer {
+@@ -60,7 +66,14 @@ export default class FrameTimer {
      );
  
++    // Drop long gaps (for example after tab suspension) instead of queuing
++    // every missed frame and blocking the main thread.
++    if (numFrames > 5) {
++      this.lastFrameTime = newFrameTime - this.interval;
++      numFrames = 1;
++    }
++
      // This can happen a lot on a 144Hz display
 -    if (numFrames === 0) {
 +    if (numFrames <= 0) {

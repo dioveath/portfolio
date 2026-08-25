@@ -31,7 +31,27 @@ export default function NesEmulator({ romUrl, onCanvasReady, onError }: NesEmula
 
     let active = true;
     let emulator: Browser | null = null;
+    let pausedForVisibility = false;
     let romRequest = romCache.get(romUrl);
+
+    const syncEmulatorVisibility = () => {
+      if (!emulator) return;
+
+      if (document.hidden) {
+        if (!pausedForVisibility) {
+          emulator.stop();
+          pausedForVisibility = true;
+        }
+        return;
+      }
+
+      if (pausedForVisibility) {
+        pausedForVisibility = false;
+        emulator.start();
+      }
+    };
+
+    document.addEventListener('visibilitychange', syncEmulatorVisibility);
 
     if (!romRequest) {
       romRequest = fetch(romUrl).then((response) => {
@@ -58,6 +78,7 @@ export default function NesEmulator({ romUrl, onCanvasReady, onError }: NesEmula
           },
         });
         emulator.keyboard.setKeys(keyboard);
+        syncEmulatorVisibility();
 
         const canvas = container.querySelector('canvas');
         if (!canvas) throw new Error('NES canvas was not created');
@@ -73,6 +94,7 @@ export default function NesEmulator({ romUrl, onCanvasReady, onError }: NesEmula
 
     return () => {
       active = false;
+      document.removeEventListener('visibilitychange', syncEmulatorVisibility);
       onCanvasReady(null);
       emulator?.destroy();
     };
