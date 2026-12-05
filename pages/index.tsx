@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { BsGithub, BsLinkedin } from 'react-icons/bs';
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
+import NewsletterSignup from '../components/NewsletterSignup';
 import { FloatingPaths } from '../components/ui/floating-paths';
 import { Meteors } from '../components/ui/meteors';
 import { PAGE_HORIZONTAL_PADDING, PAGE_MAX_WIDTH } from '../config/layout';
@@ -144,6 +145,8 @@ export default function Home() {
                 _hover={{ transform: 'scale(1.05)' }}
               />
             </MotionFlex>
+
+            <NewsletterSignup />
 
             <Box
               height="1px"
