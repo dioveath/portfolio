@@ -1,7 +1,6 @@
 import { Html, useAnimations } from '@react-three/drei';
 import { type ThreeEvent, useLoader } from '@react-three/fiber';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import type * as THREE from 'three';
+import { useEffect, useMemo, useState } from 'react';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { HotspotId, Hotspot as HotspotType } from './types';
 
@@ -17,32 +16,42 @@ const labelStyles = {
   transform: 'scale(0.8)',
   pointerEvents: 'none' as const,
   width: 'max-content',
+  border: 0,
+  font: 'inherit',
+  transition: 'opacity 0.2s',
 };
 
 export function Hotspot({ position, name, onClick, id }: HotspotProps) {
-  const groupRef = useRef<THREE.Group>(null);
-  const [hovered, setHovered] = useState(false);
+  const [active, setActive] = useState(false);
 
   const handlePointerOver = (event: ThreeEvent<PointerEvent>) => {
     event.stopPropagation();
-    setHovered(true);
+    setActive(true);
   };
 
   const handlePointerOut = (event: ThreeEvent<PointerEvent>) => {
     event.stopPropagation();
-    setHovered(false);
+    setActive(false);
   };
 
   return (
-    <group ref={groupRef} position={position}>
+    <group position={position}>
       <ModelInstance />
       {/* biome-ignore lint/a11y/noStaticElementInteractions: React Three Fiber meshes are not DOM elements. */}
       <mesh onPointerOver={handlePointerOver} onPointerOut={handlePointerOut} onClick={() => onClick(id)}>
         <sphereGeometry args={[0.2, 32, 32]} />
-        <meshBasicMaterial color={hovered ? '#0044ff' : '#ffffff'} transparent opacity={0.6} />
+        <meshBasicMaterial color={active ? '#0044ff' : '#ffffff'} transparent opacity={0.6} />
       </mesh>
       <Html position={[0, 0.5, 0]} center style={{ pointerEvents: 'none' }}>
-        <div style={{ ...labelStyles, opacity: hovered ? 1 : 0, transition: 'opacity 0.2s' }}>{name}</div>
+        <button
+          type="button"
+          onClick={() => onClick(id)}
+          onFocus={() => setActive(true)}
+          onBlur={() => setActive(false)}
+          style={{ ...labelStyles, opacity: active ? 1 : 0 }}
+        >
+          {name}
+        </button>
       </Html>
     </group>
   );
