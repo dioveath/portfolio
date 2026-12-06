@@ -1,4 +1,4 @@
-import { Box, Flex, Image, List, Text, Wrap } from '@chakra-ui/react';
+import { Box, Flex, Grid, Image, Text, Wrap } from '@chakra-ui/react';
 import { motion } from 'framer-motion';
 import dynamic from 'next/dynamic';
 import Head from 'next/head';
@@ -18,6 +18,12 @@ const MotionText = motion.create(Text);
 
 const TITLE = 'Saroj Rai | Solopreneur';
 const DESCRIPTION = 'Solopreneur. Minimal, clinical, scalable design, working with multiple AI agents.';
+
+const PROOF = [
+  { value: '$100K', caption: 'E-commerce revenue from organic marketing' },
+  { value: '30M', caption: 'Organic views across Instagram, YouTube and TikTok' },
+  { value: '100K', caption: 'Followers across all platforms' },
+];
 
 const slideInUp = {
   initial: { y: 20 },
@@ -83,15 +89,19 @@ export default function Home() {
         maxWidth={PAGE_MAX_WIDTH}
         mx="auto"
         px={PAGE_HORIZONTAL_PADDING}
-        pt={{ base: '5rem', md: '4rem' }}
+        pt={{ base: '6rem', md: '7rem' }}
       >
         <Flex flex={1}>
           <Box>
             <MotionFlex justifyContent="space-between" alignItems="center" {...slideInUp}>
               <Box>
                 <MotionText
-                  fontSize="4xl"
-                  fontWeight="700"
+                  as="h1"
+                  fontSize="clamp(3.5rem, 9vw, 6.5rem)"
+                  fontWeight="800"
+                  lineHeight="1"
+                  letterSpacing="-0.05em"
+                  pb="0.1em"
                   bgGradient="to-r"
                   gradientFrom="red.400"
                   gradientTo="red.700"
@@ -100,10 +110,21 @@ export default function Home() {
                 >
                   Saroj Rai
                 </MotionText>
-                <MotionText fontSize="xl" fontWeight="500" color="fg.muted" {...slideInUp}>
+                <MotionText
+                  fontSize={{ base: '2xl', md: '4xl' }}
+                  fontWeight="300"
+                  lineHeight="1.1"
+                  letterSpacing="-0.03em"
+                  color="fg.muted"
+                  width="fit-content"
+                  transitionProperty="font-weight, color"
+                  transitionDuration="0.4s"
+                  _hover={{ fontWeight: '800', color: 'fg' }}
+                  {...slideInUp}
+                >
                   Solopreneur
                 </MotionText>
-                <Wrap gap="4rem" marginTop="1rem">
+                <Wrap gap="4rem" marginTop="6" marginBottom="4">
                   <Link href="https://github.com/dioveath" target="_blank" rel="noreferrer" aria-label="GitHub profile">
                     <Box
                       as={BsGithub}
@@ -153,19 +174,63 @@ export default function Home() {
 
             <MotionBox {...stagger}>
               <MotionBox {...slideInUp}>
-                <Text fontSize={{ base: 'md', md: 'lg' }} letterSpacing="wide" mb="6" fontWeight="normal">
-                  I build lean, robust, scalable systems merging technical system design expertise with AI innovation to
-                  deliver powerful solutions and real-world results.
+                <Text
+                  fontSize={{ base: 'xl', md: '2xl' }}
+                  lineHeight="1.4"
+                  letterSpacing="-0.015em"
+                  maxWidth="36rem"
+                  textWrap="pretty"
+                  color="fg.muted"
+                  mb="12"
+                >
+                  <Text as="span" color="fg" fontWeight="700">
+                    I build lean, robust, scalable systems
+                  </Text>{' '}
+                  merging technical system design expertise with AI innovation to deliver powerful solutions and
+                  real-world results.
                 </Text>
 
-                <List.Root gap="0.5" listStylePosition="inside">
-                  <List.Item>Grew an e-commerce store to $100K+ in revenue with organic marketing</List.Item>
-                  <List.Item>
-                    Reached 30M+ organic views and 100K+ followers across Instagram, YouTube and TikTok
-                  </List.Item>
-                  <List.Item>Built a restaurant app with 50+ paying customers at $149 a year</List.Item>
-                  <List.Item>Shipped SaaS products used by 1,000+ users</List.Item>
-                </List.Root>
+                <Grid
+                  templateColumns={{ base: '1fr', sm: 'repeat(3, 1fr)' }}
+                  gap="6"
+                  maxWidth="36rem"
+                  mb={{ base: '12', md: '16' }}
+                >
+                  {PROOF.map(({ value, caption }) => (
+                    <Box
+                      key={value}
+                      position="relative"
+                      borderTopWidth="1px"
+                      borderColor="border"
+                      pt="4"
+                      _before={{
+                        content: '""',
+                        position: 'absolute',
+                        top: '-1px',
+                        left: 0,
+                        width: '2rem',
+                        height: '2px',
+                        bg: 'red.500',
+                      }}
+                    >
+                      <Text
+                        fontSize="clamp(2.25rem, 3.6vw, 3.25rem)"
+                        fontWeight="800"
+                        lineHeight="1"
+                        letterSpacing="-0.045em"
+                        fontVariantNumeric="tabular-nums"
+                      >
+                        {value}
+                        <Text as="span" color="red.500">
+                          +
+                        </Text>
+                      </Text>
+                      <Text mt="2" fontSize="sm" lineHeight="1.45" color="fg.muted" textWrap="pretty">
+                        {caption}
+                      </Text>
+                    </Box>
+                  ))}
+                </Grid>
               </MotionBox>
             </MotionBox>
           </Box>
