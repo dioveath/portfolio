@@ -16,6 +16,9 @@ const MotionBox = motion.create(Box);
 const MotionFlex = motion.create(Flex);
 const MotionText = motion.create(Text);
 
+const TITLE = 'Saroj Rai | Solopreneur';
+const DESCRIPTION = 'Solopreneur. Minimal, clinical, scalable design, working with multiple AI agents.';
+
 const slideInUp = {
   initial: { y: 20 },
   animate: { y: 0 },
@@ -34,30 +37,21 @@ export default function Home() {
   return (
     <Box position="relative" minHeight="100vh" isolation="isolate">
       <Head>
-        <title>Saroj Rai | Full Stack Engineer & AI Developer</title>
-        <meta
-          name="description"
-          content="Full Stack Engineer specializing in AI-powered solutions, SaaS platforms, and scalable systems. Expert in TypeScript, Python, and LLM technologies. Available for hire."
-        />
+        <title>{TITLE}</title>
+        <meta name="description" content={DESCRIPTION} />
         <meta
           name="keywords"
-          content="Full Stack Engineer, Software Engineer, AI Developer, TypeScript, Python, LLM, Portfolio, Tech Stack, For Hire, Software Development, Web Development, AI Solutions"
+          content="Solopreneur, AI Agents, Software Engineer, AI Developer, TypeScript, Python, LLM, Portfolio, Tech Stack, Software Development, Web Development, AI Solutions"
         />
         <meta name="author" content="Saroj Rai" />
         <meta name="robots" content="index, follow" />
-        <meta property="og:title" content="Saroj Rai | Full Stack Engineer & AI Developer" />
-        <meta
-          property="og:description"
-          content="Full Stack Engineer specializing in AI-powered solutions, SaaS platforms, and scalable systems. Expert in TypeScript, Python, and LLM technologies."
-        />
+        <meta property="og:title" content={TITLE} />
+        <meta property="og:description" content={DESCRIPTION} />
         <meta property="og:type" content="website" />
         <meta property="og:image" content="/assets/profile.png" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Saroj Rai | Full Stack Engineer & AI Developer" />
-        <meta
-          name="twitter:description"
-          content="Full Stack Engineer specializing in AI-powered solutions and scalable systems. Available for hire."
-        />
+        <meta name="twitter:title" content={TITLE} />
+        <meta name="twitter:description" content={DESCRIPTION} />
         <meta name="twitter:image" content="/assets/profile.png" />
         <link rel="icon" href="/favicon.ico" />
         <link rel="canonical" href="https://raisaroj360.com.np" />
@@ -107,7 +101,7 @@ export default function Home() {
                   Saroj Rai
                 </MotionText>
                 <MotionText fontSize="xl" fontWeight="500" color="fg.muted" {...slideInUp}>
-                  Full Stack Engineer
+                  Solopreneur
                 </MotionText>
                 <Wrap gap="4rem" marginTop="1rem">
                   <Link href="https://github.com/dioveath" target="_blank" rel="noreferrer" aria-label="GitHub profile">
@@ -160,37 +154,14 @@ export default function Home() {
             <MotionBox {...stagger}>
               <MotionBox {...slideInUp}>
                 <Text fontSize={{ base: 'md', md: 'lg' }} letterSpacing="wide" mb="6" fontWeight="normal">
-                  I build robust, scalable systems using modern tools (TypeScript/Python/LLMs), merging technical
-                  expertise with AI innovation to deliver powerful solutions and real-world results.
+                  I build lean, robust, scalable systems merging technical system design expertise with AI innovation to
+                  deliver powerful solutions and real-world results.
                 </Text>
 
-                <Text fontWeight="500" mb="4">
-                  I&apos;ve:
-                </Text>
                 <List.Root gap="0.5" listStylePosition="inside">
-                  <List.Item>✔️ Shipped SaaS apps used by 1,000+ users</List.Item>
-                  <List.Item>
-                    ✔️ Designed enterprise SaaS solutions for businesses that manage 100k+ requests per month
-                  </List.Item>
-                  <List.Item>✔️ Built AI-powered tools for process automation, cutting operations time by 30%</List.Item>
-                </List.Root>
-
-                <Text fontWeight="500" mt="6" mb="4">
-                  Why tech leaders choose me:
-                </Text>
-                <List.Root gap="0.5" listStylePosition="inside">
-                  <List.Item>
-                    🚀 Growth mindset: Launched 2 tech ventures while mastering full-stack development{' '}
-                    <Text as="span" fontSize="sm" color="gray.500">
-                      (self-funded)
-                    </Text>
-                  </List.Item>
-                  <List.Item>
-                    🤖 AI fluency: Design LLM-enhanced apps and RAG systems (LangChain/OpenAI/Pinecone)
-                  </List.Item>
-                  <List.Item>
-                    ⚡ Rapid execution: Deliver MVP-to-scale solutions 40% faster than agency benchmarks
-                  </List.Item>
+                  <List.Item>Shipped SaaS products used by 1,000+ users</List.Item>
+                  <List.Item>Architected enterprise SaaS systems that handle 100k+ requests a month</List.Item>
+                  <List.Item>Automated business operations with AI, cutting time spent by 30%</List.Item>
                 </List.Root>
               </MotionBox>
             </MotionBox>
