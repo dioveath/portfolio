@@ -28,6 +28,13 @@ interface NavbarProps extends BoxProps {
   path?: string;
 }
 
+const NAV_LINKS: Omit<LinkItemProps, 'path'>[] = [
+  { href: '/works', children: 'Works' },
+  { href: '/games', children: 'Games' },
+  { href: 'https://bluecharicha.wordpress.com', target: '_blank', children: 'Posts' },
+  { href: '/room', children: 'Hide Out' },
+];
+
 function LinkItem({ href, path, target, children }: LinkItemProps) {
   const active = path === href;
 
@@ -124,18 +131,9 @@ export default function Navbar({ path, ...boxProps }: NavbarProps) {
           flexGrow={1}
           mt={{ base: 4, md: 0 }}
         >
-          <LinkItem href="/works" path={path}>
-            Works
-          </LinkItem>
-          <LinkItem href="/games" path={path}>
-            Games
-          </LinkItem>
-          <LinkItem target="_blank" href="https://bluecharicha.wordpress.com" path={path}>
-            Posts
-          </LinkItem>
-          <LinkItem href="/room" path={path}>
-            Hide Out
-          </LinkItem>
+          {NAV_LINKS.map((link) => (
+            <LinkItem key={link.href} path={path} {...link} />
+          ))}
         </Stack>
 
         <Box>
@@ -157,21 +155,9 @@ export default function Navbar({ path, ...boxProps }: NavbarProps) {
                     </Drawer.Header>
                     <Drawer.Body>
                       <Stack gap={2}>
-                        <MobileLinkItem href="/" path={path}>
-                          About
-                        </MobileLinkItem>
-                        <MobileLinkItem href="/works" path={path}>
-                          Works
-                        </MobileLinkItem>
-                        <MobileLinkItem href="/games" path={path}>
-                          Games
-                        </MobileLinkItem>
-                        <MobileLinkItem target="_blank" href="https://bluecharicha.wordpress.com" path={path}>
-                          Posts
-                        </MobileLinkItem>
-                        <MobileLinkItem href="/room" path={path}>
-                          Hide Out
-                        </MobileLinkItem>
+                        {[{ href: '/', children: 'About' }, ...NAV_LINKS].map((link) => (
+                          <MobileLinkItem key={link.href} path={path} {...link} />
+                        ))}
                       </Stack>
                     </Drawer.Body>
                     <Drawer.CloseTrigger asChild>
