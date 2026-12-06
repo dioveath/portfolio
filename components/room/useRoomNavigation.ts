@@ -2,7 +2,7 @@ import { useCallback, useReducer } from 'react';
 import { unlockAchievement } from '../Achievements';
 import { type CameraPosition, DEFAULT_ROOM_POSITION, HOTSPOTS, type HotspotId } from './types';
 
-export type RoomPhase = 'overview' | 'entering' | 'active' | 'returning' | 'exiting' | 'fading';
+export type RoomPhase = 'overview' | 'entering' | 'active' | 'returning' | 'exiting' | 'fading' | 'photo';
 
 interface RoomNavigationState {
   phase: RoomPhase;
@@ -12,7 +12,8 @@ interface RoomNavigationState {
 
 type RoomNavigationAction =
   | { type: 'SELECT_HOTSPOT'; hotspotId: HotspotId }
-  | { type: 'RETURN_TO_OVERVIEW' }
+  | { type: 'GO_BACK' }
+  | { type: 'ENTER_PHOTO_MODE' }
   | { type: 'CAMERA_TRANSITION_COMPLETED' };
 
 const INITIAL_STATE: RoomNavigationState = {
@@ -36,13 +37,24 @@ export function roomNavigationReducer(state: RoomNavigationState, action: RoomNa
       };
     }
 
-    case 'RETURN_TO_OVERVIEW':
+    case 'GO_BACK':
+      if (state.phase === 'photo') {
+        return {
+          ...state,
+          phase: state.currentHotspotId ? 'entering' : 'returning',
+          currentView: { ...state.currentView },
+        };
+      }
       if (state.phase !== 'active') return state;
       return {
         ...state,
         phase: 'returning',
         currentView: DEFAULT_ROOM_POSITION,
       };
+
+    case 'ENTER_PHOTO_MODE':
+      if (state.phase !== 'overview' && state.phase !== 'active') return state;
+      return { ...state, phase: 'photo' };
 
     case 'CAMERA_TRANSITION_COMPLETED':
       if (state.phase === 'entering') return { ...state, phase: 'active' };
@@ -60,8 +72,12 @@ export function useRoomNavigation() {
     unlockAchievement(hotspotId);
   }, []);
 
-  const returnToOverview = useCallback(() => {
-    dispatch({ type: 'RETURN_TO_OVERVIEW' });
+  const goBack = useCallback(() => {
+    dispatch({ type: 'GO_BACK' });
+  }, []);
+
+  const enterPhotoMode = useCallback(() => {
+    dispatch({ type: 'ENTER_PHOTO_MODE' });
   }, []);
 
   const completeCameraTransition = useCallback(() => {
@@ -73,10 +89,12 @@ export function useRoomNavigation() {
   return {
     ...state,
     isTransitioning,
-    canReturn: state.phase === 'active',
+    canGoBack: state.phase === 'active' || state.phase === 'photo',
+    canEnterPhotoMode: state.phase === 'overview' || state.phase === 'active',
     isFading: state.phase === 'fading',
     selectHotspot,
-    returnToOverview,
+    goBack,
+    enterPhotoMode,
     completeCameraTransition,
   };
 }

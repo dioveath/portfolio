@@ -1,5 +1,6 @@
-import { ContactShadows } from '@react-three/drei';
+import { ContactShadows, OrbitControls } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
+import type { Ref } from 'react';
 import * as THREE from 'three';
 import { CameraController } from './CameraController';
 import { Hotspot } from './Hotspot';
@@ -11,9 +12,12 @@ import { RoomModel } from './RoomModel';
 import SkySphere from './SkySphere';
 import type { CameraPosition, HotspotId } from './types';
 import { HOTSPOTS } from './types';
+import type { RoomPhase } from './useRoomNavigation';
 import { VideoGameScreen } from './VideoGame';
 
 type RoomSceneProps = {
+  canvasRef: Ref<HTMLCanvasElement>;
+  phase: RoomPhase;
   currentView: CameraPosition;
   currentHotspotId: HotspotId | null;
   isTransitioning: boolean;
@@ -22,6 +26,8 @@ type RoomSceneProps = {
 };
 
 export default function RoomScene({
+  canvasRef,
+  phase,
   currentView,
   currentHotspotId,
   isTransitioning,
@@ -29,7 +35,7 @@ export default function RoomScene({
   handleTransitionComplete,
 }: RoomSceneProps) {
   return (
-    <Canvas shadows gl={{ antialias: true }}>
+    <Canvas ref={canvasRef} shadows gl={{ antialias: true, preserveDrawingBuffer: true }}>
       <ambientLight intensity={0.5} />
       <pointLight
         position={[10, 10, 10]}
@@ -51,13 +57,14 @@ export default function RoomScene({
       <MouseOrbitCamera
         basePosition={new THREE.Vector3(...currentView.position)}
         positionOffsetFactor={1}
-        hoveringEffect={!isTransitioning && currentHotspotId === null}
+        hoveringEffect={phase === 'overview'}
       />
       <CameraController targetPosition={currentView} onTransitionComplete={handleTransitionComplete} />
       <RoomModel />
 
-      {!isTransitioning &&
-        currentHotspotId === null &&
+      {phase === 'photo' && <OrbitControls target={new THREE.Vector3(...currentView.lookAt)} enableDamping />}
+
+      {phase === 'overview' &&
         HOTSPOTS.map((hotspot) => <Hotspot key={hotspot.id} {...hotspot} onClick={handleHotspotClick} />)}
 
       {currentHotspotId === 'video_game' && !isTransitioning && (

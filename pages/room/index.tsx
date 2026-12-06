@@ -1,9 +1,10 @@
-import { Box, Button, Grid, Text } from '@chakra-ui/react';
-import { motion } from 'framer-motion';
+import { Box, Button, Flex, Grid, IconButton, Text } from '@chakra-ui/react';
+import { AnimatePresence, motion } from 'framer-motion';
 import dynamic from 'next/dynamic';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { LuCamera } from 'react-icons/lu';
 import { unlockAchievement } from '@/components/Achievements';
 import { AudioManagerProvider } from '@/components/context/AudioManagerContext';
 import { CursorWithAudioPrompt } from '@/components/room/CursorWithAudioPrompt';
@@ -17,14 +18,19 @@ const MotionBox = motion.create(Box);
 
 export default function Room() {
   const router = useRouter();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [photoCount, setPhotoCount] = useState(0);
   const {
+    phase,
     currentView,
     currentHotspotId,
     isTransitioning,
-    canReturn,
+    canGoBack,
+    canEnterPhotoMode,
     isFading,
     selectHotspot,
-    returnToOverview,
+    goBack,
+    enterPhotoMode,
     completeCameraTransition,
   } = useRoomNavigation();
 
@@ -34,17 +40,28 @@ export default function Room() {
   }, [router]);
 
   useEffect(() => {
-    if (!canReturn) return;
+    if (!canGoBack) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       event.preventDefault();
-      returnToOverview();
+      goBack();
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [canReturn, returnToOverview]);
+  }, [canGoBack, goBack]);
+
+  const takePhoto = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const link = document.createElement('a');
+    link.href = canvas.toDataURL('image/png');
+    link.download = `raisaroj-room-${Date.now()}.png`;
+    link.click();
+    setPhotoCount((count) => count + 1);
+    unlockAchievement('photo');
+  };
 
   const handleExitFadeComplete = useCallback(() => {
     void router.replace('/');
@@ -58,20 +75,54 @@ export default function Room() {
       </Head>
       <div style={{ width: '100vw', height: '100vh' }}>
         <AudioManagerProvider>
-          {canReturn && (
-            <Button
-              onClick={returnToOverview}
-              aria-keyshortcuts="Escape"
+          <Flex position="absolute" top="2rem" left="2rem" zIndex={1000} gap="2">
+            {canGoBack && (
+              <Button onClick={goBack} aria-keyshortcuts="Escape">
+                Go back (Esc)
+              </Button>
+            )}
+            {canEnterPhotoMode && (
+              <IconButton aria-label="Photo mode" onClick={enterPhotoMode}>
+                <LuCamera />
+              </IconButton>
+            )}
+          </Flex>
+
+          {phase === 'photo' && (
+            <IconButton
+              aria-label="Take photo"
+              onClick={takePhoto}
+              size="2xl"
+              colorPalette="red"
               position="absolute"
-              top="2rem"
-              left="2rem"
+              bottom="2rem"
+              left="50%"
+              transform="translateX(-50%)"
               zIndex={1000}
+              boxShadow="0 0 32px rgba(239, 68, 68, 0.6)"
             >
-              Go back (Esc)
-            </Button>
+              <LuCamera />
+            </IconButton>
           )}
 
-          {canReturn && currentHotspotId === 'library' && (
+          <AnimatePresence>
+            {photoCount > 0 && (
+              <MotionBox
+                key={photoCount}
+                aria-hidden="true"
+                position="fixed"
+                inset={0}
+                zIndex={1001}
+                background="white"
+                pointerEvents="none"
+                initial={{ opacity: 0.8 }}
+                animate={{ opacity: 0 }}
+                transition={{ duration: 0.5, ease: 'easeOut' }}
+              />
+            )}
+          </AnimatePresence>
+
+          {phase === 'active' && currentHotspotId === 'library' && (
             <MotionBox
               as="section"
               aria-label="Library"
@@ -109,6 +160,8 @@ export default function Room() {
 
           <CursorWithAudioPrompt />
           <RoomScene
+            canvasRef={canvasRef}
+            phase={phase}
             currentView={currentView}
             currentHotspotId={currentHotspotId}
             isTransitioning={isTransitioning}

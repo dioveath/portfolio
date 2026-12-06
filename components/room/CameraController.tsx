@@ -20,8 +20,9 @@ export const CameraController = ({ targetPosition, onTransitionComplete }: Camer
 
   useEffect(() => {
     currentTarget.current = targetPosition;
+    currentPos.current.copy(camera.position);
     isTransitioning.current = true;
-  }, [targetPosition]);
+  }, [targetPosition, camera]);
 
   useFrame(() => {
     if (!isTransitioning.current) return;
