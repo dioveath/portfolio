@@ -1,4 +1,5 @@
 import { useCallback, useReducer } from 'react';
+import { unlockAchievement } from '../Achievements';
 import { type CameraPosition, DEFAULT_ROOM_POSITION, HOTSPOTS, type HotspotId } from './types';
 
 export type RoomPhase = 'overview' | 'entering' | 'active' | 'returning' | 'exiting' | 'fading';
@@ -56,6 +57,7 @@ export function useRoomNavigation() {
 
   const selectHotspot = useCallback((hotspotId: HotspotId) => {
     dispatch({ type: 'SELECT_HOTSPOT', hotspotId });
+    unlockAchievement(hotspotId);
   }, []);
 
   const returnToOverview = useCallback(() => {

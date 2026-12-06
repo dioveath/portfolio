@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect } from 'react';
+import { unlockAchievement } from '@/components/Achievements';
 import { AudioManagerProvider } from '@/components/context/AudioManagerContext';
 import { CursorWithAudioPrompt } from '@/components/room/CursorWithAudioPrompt';
 import { ExitFade } from '@/components/room/ExitFade';
@@ -29,6 +30,7 @@ export default function Room() {
 
   useEffect(() => {
     void router.prefetch('/');
+    unlockAchievement('room');
   }, [router]);
 
   useEffect(() => {
@@ -76,7 +78,7 @@ export default function Room() {
               position="absolute"
               top="2rem"
               right="2rem"
-              bottom="2rem"
+              bottom="5.5rem"
               width="min(46rem, calc(100vw - 4rem))"
               overflowY="auto"
               p="6"

@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { LuCircleCheck, LuX } from 'react-icons/lu';
 import { NEWSLETTER_COPY as copy, isNewsletterConfigured, KIT_FORM_ACTION } from '../config/newsletter';
+import { unlockAchievement } from './Achievements';
 
 const MotionBox = motion.create(Box);
 
@@ -32,6 +33,10 @@ export default function NewsletterSignup() {
     },
     [guard],
   );
+
+  useEffect(() => {
+    if (status === 'success') unlockAchievement('newsletter');
+  }, [status]);
 
   if (!isNewsletterConfigured && process.env.NODE_ENV === 'production') return null;
 
