@@ -159,9 +159,12 @@ export default function Home() {
                 </Text>
 
                 <List.Root gap="0.5" listStylePosition="inside">
+                  <List.Item>Grew an e-commerce store to $100K+ in revenue with organic marketing</List.Item>
+                  <List.Item>
+                    Reached 30M+ organic views and 100K+ followers across Instagram, YouTube and TikTok
+                  </List.Item>
+                  <List.Item>Built a restaurant app with 50+ paying customers at $149 a year</List.Item>
                   <List.Item>Shipped SaaS products used by 1,000+ users</List.Item>
-                  <List.Item>Architected enterprise SaaS systems that handle 100k+ requests a month</List.Item>
-                  <List.Item>Automated business operations with AI, cutting time spent by 30%</List.Item>
                 </List.Root>
               </MotionBox>
             </MotionBox>
