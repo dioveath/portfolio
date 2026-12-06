@@ -178,7 +178,6 @@ export default function Home() {
                   fontSize={{ base: 'xl', md: '2xl' }}
                   lineHeight="1.4"
                   letterSpacing="-0.015em"
-                  maxWidth="36rem"
                   textWrap="pretty"
                   color="fg.muted"
                   mb="12"
