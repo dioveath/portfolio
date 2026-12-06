@@ -98,7 +98,6 @@ export class PlayerStateMachine {
   public setState(newState: PlayerState): void {
     if (this._currentState !== newState) {
       this._currentState = newState;
-      // Reset animation when state changes
       const data = this._animations.get(this._currentState);
       if (data?.animation) {
         data.animation.reset();

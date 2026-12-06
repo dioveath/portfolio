@@ -71,7 +71,6 @@ export class GameMap {
       isDecorative: tilesetData.columns === '0' || !tilesetData.columns,
     };
 
-    // Handle single image tileset
     if (tilesetData.image) {
       const image = new Image();
       const imagePath = tilesetData.image.source.split('\\').pop();
@@ -84,13 +83,10 @@ export class GameMap {
       tileset.imageWidth = parseInt(tilesetData.image.width, 10);
       tileset.imageHeight = parseInt(tilesetData.image.height, 10);
 
-      // For platform tileset, ensure columns is correctly set
       if (!tileset.isDecorative) {
         tileset.columns = Math.floor(tileset.imageWidth / tileset.tileWidth);
       }
-    }
-    // Handle collection of images
-    else if (tilesetData.tile) {
+    } else if (tilesetData.tile) {
       tileset.tiles = {};
       const tiles = Array.isArray(tilesetData.tile) ? tilesetData.tile : [tilesetData.tile];
       for (const tile of tiles) {
@@ -123,7 +119,6 @@ export class GameMap {
       const result = parser.parse(mapData);
       const mapInfo = result.map;
 
-      // Set map dimensions from TMX file
       this.width = parseInt(mapInfo.width, 10);
       this.height = parseInt(mapInfo.height, 10);
       this.tileWidth = parseInt(mapInfo.tilewidth, 10);
@@ -180,28 +175,22 @@ export class GameMap {
   draw(context: CanvasRenderingContext2D, scale: number = 1): void {
     if (!this.isLoaded) return;
 
-    // Calculate map dimensions
     const mapWidth = this.width * this.tileWidth * scale;
     const mapHeight = this.height * this.tileHeight * scale;
 
-    // Calculate centering offsets
     const offsetX = (context.canvas.width - mapWidth) / 2;
     const offsetY = (context.canvas.height - mapHeight) / 2;
 
-    // Save current context state
     context.save();
 
-    // Apply centering transform
     context.translate(offsetX, offsetY);
 
-    // Draw all layers in order
     this.layers.forEach((layer) => {
       for (let y = 0; y < layer.height; y++) {
         for (let x = 0; x < layer.width; x++) {
           const tileId = layer.data[y][x];
-          if (tileId === 0) continue; // Skip empty tiles
+          if (tileId === 0) continue;
 
-          // Find the tileset that contains this tile
           const tileset = this.findTilesetForGid(tileId);
           if (!tileset) continue;
 
@@ -210,7 +199,6 @@ export class GameMap {
           const destY = y * this.tileHeight * scale;
 
           try {
-            // Handle oak_woods.tsx tileset (collection of images)
             if (tileset.isDecorative && tileset.tiles?.[localId]) {
               const tile = tileset.tiles[localId];
 
@@ -230,22 +218,17 @@ export class GameMap {
                 scaledWidth,
                 scaledHeight,
               );
-            }
-            // Handle platform tileset (oak_woods_platform_tileset.tsx)
-            else if (tileset.image && tileset.columns) {
+            } else if (tileset.image && tileset.columns) {
               const tilesPerRow = tileset.columns;
               const tileX = localId % tilesPerRow;
               const tileY = Math.floor(localId / tilesPerRow);
 
-              // Calculate source coordinates based on tileset's tile size
               const sourceX = tileX * tileset.tileWidth;
               const sourceY = tileY * tileset.tileHeight;
 
-              // Calculate destination size based on map's tile size
               const scaledTileWidth = this.tileWidth * scale;
               const scaledTileHeight = this.tileHeight * scale;
 
-              // Draw the tile scaled to match the map's tile size
               context.drawImage(
                 tileset.image,
                 sourceX,
@@ -254,7 +237,7 @@ export class GameMap {
                 tileset.tileHeight,
                 Math.round(destX),
                 Math.round(destY) - scaledTileHeight,
-                scaledTileWidth * 2, // Multiply by 2 since tileset is 32x32 but map is 16x16
+                scaledTileWidth * 2,
                 scaledTileHeight * 2,
               );
             }
@@ -265,12 +248,10 @@ export class GameMap {
       }
     });
 
-    // Restore context state
     context.restore();
   }
 
   private findTilesetForGid(gid: number): TileSet | undefined {
-    // Search through tilesets to find the one that contains this gid
     for (let i = this.tilesets.length - 1; i >= 0; i--) {
       const tileset = this.tilesets[i];
       if (gid >= tileset.firstGid) {

@@ -6,31 +6,18 @@ export interface AnimationActionMap {
 }
 
 export interface AnimationTransition {
-  /** The state(s) from which this transition can be triggered */
   from: string[];
-  /** The target state */
   to: string;
-  /** A condition function that receives the current input state and returns true when the transition should occur */
   condition: (input: InputState) => boolean;
-  /** Blend duration (in seconds) for the transition */
   blendDuration?: number;
-  /** Whether the new state's animation should loop (default: true) */
   loop?: boolean;
-  /** If looping, the number of times to loop (default: Infinity) */
   count?: number;
-  /**
-   * If true, no other transition will occur until the current animation finishes playing.
-   * This flag only makes sense if count is finite.
-   */
   lockUntilFinished?: boolean;
 }
 
 export interface AnimationSequenceItem {
-  /** The state (animation name) to play */
   state: string;
-  /** How many times to loop (or simply play once if loop is false) */
   count: number;
-  /** Whether the animation should loop (default: true) */
   loop?: boolean;
 }
 
@@ -41,12 +28,10 @@ export class AnimationStateMachine {
   private transitions: AnimationTransition[] = [];
   private defaultBlendDuration: number;
 
-  // Sequence mode properties:
   private sequenceQueue: AnimationSequenceItem[] = [];
   private currentLoopCount: number = 0;
   private onSequenceComplete?: () => void;
 
-  // NEW: Transition lock safeguard
   private transitionLocked: boolean = false;
 
   constructor(
@@ -60,7 +45,6 @@ export class AnimationStateMachine {
     this.currentState = initialState;
     this.defaultBlendDuration = defaultBlendDuration;
 
-    // Activate the initial state (by default, infinite loop)
     this.activateState(initialState, 0, true, Infinity);
   }
 
@@ -68,14 +52,8 @@ export class AnimationStateMachine {
     this.transitions.push(transition);
   }
 
-  /**
-   * Called every frame to check if any transition should occur.
-   * (Ignored when playing a sequence or if a locked transition is still running.)
-   */
   public update(input: InputState) {
-    // In sequence mode, ignore normal transitions.
     if (this.sequenceQueue.length > 0) return;
-    // Do not check transitions if a locked animation is running.
     if (this.transitionLocked) return;
 
     for (const transition of this.transitions) {
@@ -87,15 +65,11 @@ export class AnimationStateMachine {
           transition.count,
           transition.lockUntilFinished,
         );
-        break; // Only one transition per frame.
+        break;
       }
     }
   }
 
-  /**
-   * Transitions to a new state with the given parameters.
-   * If lockUntilFinished is true, locks transitions until the new animation finishes.
-   */
   private transitionTo(
     newState: string,
     blendDuration?: number,
@@ -123,8 +97,6 @@ export class AnimationStateMachine {
     }
     this.currentState = newState;
 
-    // If the transition should be locked until the animation finishes,
-    // set the lock flag and add an event listener.
     if (lockUntilFinished) {
       if (loopCount === Infinity) {
         console.warn(
@@ -143,9 +115,6 @@ export class AnimationStateMachine {
     }
   }
 
-  /**
-   * Immediately activate a state with the given loop settings.
-   */
   private activateState(newState: string, blendDuration: number, loop: boolean, count: number) {
     const action = this.actions[newState];
     if (action) {
@@ -156,10 +125,6 @@ export class AnimationStateMachine {
     this.currentState = newState;
   }
 
-  /**
-   * Plays a sequence of animations in order.
-   * For example, play "idle" 3 times then "jump" 2 times.
-   */
   public playSequence(sequence: AnimationSequenceItem[], onComplete?: () => void) {
     this.sequenceQueue = [...sequence];
     this.onSequenceComplete = onComplete;

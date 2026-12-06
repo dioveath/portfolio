@@ -16,15 +16,14 @@ export default class ContraGameScene extends Scene {
   private _isAttacking: boolean = false;
   private _attackComboTimer: number = 0;
   private _attackComboCount: number = 0;
-  private readonly ATTACK_COMBO_WINDOW: number = 1; // seconds
+  private readonly ATTACK_COMBO_WINDOW: number = 1;
 
   private readonly GROUND_Y: number = 560;
   private readonly GRAVITY: number = 980;
   private readonly JUMP_FORCE: number = -500;
   private readonly MOVE_SPEED: number = 200;
-  private readonly MAP_SCALE: number = 2; // You can adjust this value as needed
+  private readonly MAP_SCALE: number = 2;
 
-  // Loading state
   private isLoading: boolean = true;
   private resourcesLoaded: boolean = false;
 
@@ -48,7 +47,6 @@ export default class ContraGameScene extends Scene {
     const loadMapPromise = this._map.loadMap('assets/games/platformer/map/first_level.tmx');
     const loadPlayerPromise = this._playerStateMachine.loadResources();
 
-    // Wait for both promises to resolve
     Promise.all([loadMapPromise, loadPlayerPromise])
       .then(() => {
         this.resourcesLoaded = true;
@@ -61,28 +59,23 @@ export default class ContraGameScene extends Scene {
   }
 
   private drawLoadingScreen(context: CanvasRenderingContext2D): void {
-    // Clear the screen
     context.fillStyle = 'black';
     context.fillRect(0, 0, this.width, this.height);
 
-    // Draw loading text
     context.fillStyle = 'white';
     context.font = '16px NesFont';
     context.textAlign = 'center';
     const loadingText = 'Loading...';
     context.fillText(loadingText, this.width / 2, this.height / 2);
 
-    // Draw loading bar
     const barWidth = 200;
     const barHeight = 20;
     const barX = (this.width - barWidth) / 2;
     const barY = this.height / 2 + 20;
 
-    // Draw border
     context.strokeStyle = 'white';
     context.strokeRect(barX, barY, barWidth, barHeight);
 
-    // Draw progress
     context.fillStyle = 'white';
     const progress = this._map.getLoadingProgress();
     context.fillRect(barX, barY, barWidth * progress, barHeight);
@@ -97,7 +90,6 @@ export default class ContraGameScene extends Scene {
 
   private updatePlayerState(): void {
     if (this._isAttacking) {
-      // Don't change state during attack animation
       return;
     }
 
@@ -117,7 +109,6 @@ export default class ContraGameScene extends Scene {
   override update(deltaTime: number): void {
     if (!this._playerStateMachine.isLoaded || !this.resourcesLoaded) return;
 
-    // Update attack combo timer
     if (this._attackComboTimer > 0) {
       this._attackComboTimer -= deltaTime;
       if (this._attackComboTimer <= 0) {
@@ -125,61 +116,50 @@ export default class ContraGameScene extends Scene {
       }
     }
 
-    // Check if attack animation is finished
     const currentAnim = this._playerStateMachine.getCurrentAnimation();
     if (this._isAttacking && currentAnim?.isFinished()) {
       this._isAttacking = false;
       this._playerStateMachine.setState(PlayerState.IDLE);
     }
 
-    // Handle attack input
     if (this.game.input.isKeyPressed(88) && !this._isAttacking) {
-      // X key
       this._isAttacking = true;
       this._attackComboTimer = this.ATTACK_COMBO_WINDOW;
       this._attackComboCount = (this._attackComboCount + 1) % 2;
       this._playerStateMachine.setState(this._attackComboCount === 0 ? PlayerState.ATTACK1 : PlayerState.ATTACK2);
     }
 
-    // Handle movement
     this._isMoving = false;
     if (!this._isAttacking) {
       if (this.game.input.isKeyPressed(37)) {
-        // Left arrow
         this._playerX -= this.MOVE_SPEED * deltaTime;
         this._facingRight = false;
         this._isMoving = true;
       }
       if (this.game.input.isKeyPressed(39)) {
-        // Right arrow
         this._playerX += this.MOVE_SPEED * deltaTime;
         this._facingRight = true;
         this._isMoving = true;
       }
     }
 
-    // Handle jumping
     if (this.game.input.isKeyPressed(32) && !this._isJumping) {
-      // Space
       this._playerVelocityY = this.JUMP_FORCE;
       this._isJumping = true;
     }
 
-    // Apply gravity
     this._playerVelocityY += this.GRAVITY * deltaTime;
     this._playerY += this._playerVelocityY * deltaTime;
 
-    // Clamp player X position to map bounds
     const mapWidthPixels = this._map.width * this._map.tileWidth * this.MAP_SCALE;
 
     const mapOffsetX = (this.game.width - mapWidthPixels) / 2;
-    const playerWidth = 50; // Approximate player width
+    const playerWidth = 50;
     const minX = mapOffsetX + playerWidth / 2;
     const maxX = mapOffsetX + mapWidthPixels - playerWidth / 2;
 
     this._playerX = Math.max(minX, Math.min(this._playerX, maxX));
 
-    // Simple ground collision
     if (this._playerY > this.GROUND_Y) {
       this._playerY = this.GROUND_Y;
       this._playerVelocityY = 0;
@@ -195,7 +175,6 @@ export default class ContraGameScene extends Scene {
       return;
     }
 
-    // Clear the canvas
     context.clearRect(0, 0, this.width, this.height);
     context.fillStyle = 'black';
     context.fillRect(0, 0, this.width, this.height);
@@ -203,7 +182,6 @@ export default class ContraGameScene extends Scene {
 
     this._map.draw(context, this.MAP_SCALE);
 
-    // Draw player
     const currentAnim = this._playerStateMachine.getCurrentAnimation();
     if (currentAnim) {
       const sprite = currentAnim.getNextSprite(deltaTime);

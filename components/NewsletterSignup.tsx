@@ -9,15 +9,12 @@ const MotionBox = motion.create(Box);
 type Status = 'idle' | 'submitting' | 'success' | 'error';
 type GuardOutcome = 'confirmed' | 'dismissed' | 'failed';
 
-// Kit's form endpoint answers with this shape when asked for JSON; it is the same contract Kit's own embed script uses.
 interface KitResponse {
   status?: string;
   url?: string;
   consent?: { enabled?: boolean; url?: string };
 }
 
-// Kit can ask for one more step in an iframe: a human check when it quarantines a signup (the signup only counts
-// once confirmed), or a consent step after a successful one (the signup counts either way).
 interface KitGuard {
   url: string;
   required: boolean;
@@ -136,13 +133,11 @@ interface KitGuardDialogProps {
   onFinish: (outcome: GuardOutcome) => void;
 }
 
-// Shows Kit's guard page and listens for the messages it posts back, mirroring Kit's embed script.
 function KitGuardDialog({ url, required, onFinish }: KitGuardDialogProps) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [size, setSize] = useState<{ width?: number; height?: number }>({});
 
   useEffect(() => {
-    // Like Kit, give up on an optional step if the page never reports in; a required one waits for the visitor.
     const timer = required ? undefined : window.setTimeout(() => onFinish('failed'), GUARD_TIMEOUT_MS);
 
     const handleMessage = (event: MessageEvent) => {

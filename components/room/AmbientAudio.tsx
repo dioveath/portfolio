@@ -40,8 +40,6 @@ export function AmbientAudio({
     audio.setLoop(loop);
     audio.setVolume(minVolume);
 
-    // React Strict Mode replays effects in development. Reconnect the panner
-    // so each setup fully reverses the previous cleanup.
     audio.panner.connect(audio.gain);
 
     return () => {

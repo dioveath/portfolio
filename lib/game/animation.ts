@@ -22,7 +22,6 @@ export default class SpriteAnimation {
   }
 
   public getNextSprite(deltaTime: number): Sprite {
-    // If animation is finished and not looping, return last frame
     if (this._isFinished && !this._isLoop) {
       return this._spriteSheet.getNumberedSprite(this._sequence[this._sequence.length - 1]);
     }
