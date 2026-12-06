@@ -97,7 +97,7 @@ export default function Home() {
               <Box>
                 <MotionText
                   as="h1"
-                  fontSize="clamp(3.5rem, 9vw, 6.5rem)"
+                  fontSize="4xl"
                   fontWeight="800"
                   lineHeight="1"
                   letterSpacing="-0.05em"
@@ -111,7 +111,7 @@ export default function Home() {
                   Saroj Rai
                 </MotionText>
                 <MotionText
-                  fontSize={{ base: '2xl', md: '4xl' }}
+                  fontSize="xl"
                   fontWeight="300"
                   lineHeight="1.1"
                   letterSpacing="-0.03em"
@@ -197,22 +197,7 @@ export default function Home() {
                   mb={{ base: '12', md: '16' }}
                 >
                   {PROOF.map(({ value, caption }) => (
-                    <Box
-                      key={value}
-                      position="relative"
-                      borderTopWidth="1px"
-                      borderColor="border"
-                      pt="4"
-                      _before={{
-                        content: '""',
-                        position: 'absolute',
-                        top: '-1px',
-                        left: 0,
-                        width: '2rem',
-                        height: '2px',
-                        bg: 'red.500',
-                      }}
-                    >
+                    <Box key={value}>
                       <Text
                         fontSize="clamp(2.25rem, 3.6vw, 3.25rem)"
                         fontWeight="800"
