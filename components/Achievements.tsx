@@ -2,10 +2,9 @@ import { Box, Button, Flex, Popover, Portal, Stack, Text } from '@chakra-ui/reac
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { LuCircleCheck, LuLock, LuTrophy } from 'react-icons/lu';
-import { ACHIEVEMENTS, type AchievementId } from '../config/achievements';
+import { ACHIEVEMENT_UNLOCK_EVENT, ACHIEVEMENTS, type AchievementId } from '../config/achievements';
 
 const STORAGE_KEY = 'achievements';
-const UNLOCK_EVENT = 'achievementunlock';
 const TOAST_DURATION_MS = 4000;
 const MotionFlex = motion.create(Flex);
 
@@ -19,10 +18,10 @@ const glass = {
 };
 
 const subscribe = (onChange: () => void) => {
-  window.addEventListener(UNLOCK_EVENT, onChange);
+  window.addEventListener(ACHIEVEMENT_UNLOCK_EVENT, onChange);
   window.addEventListener('storage', onChange);
   return () => {
-    window.removeEventListener(UNLOCK_EVENT, onChange);
+    window.removeEventListener(ACHIEVEMENT_UNLOCK_EVENT, onChange);
     window.removeEventListener('storage', onChange);
   };
 };
@@ -33,7 +32,7 @@ export function unlockAchievement(id: AchievementId) {
   const unlocked: AchievementId[] = JSON.parse(readUnlocked());
   if (unlocked.includes(id)) return;
   localStorage.setItem(STORAGE_KEY, JSON.stringify([...unlocked, id]));
-  window.dispatchEvent(new CustomEvent(UNLOCK_EVENT, { detail: id }));
+  window.dispatchEvent(new CustomEvent(ACHIEVEMENT_UNLOCK_EVENT, { detail: id }));
 }
 
 export default function Achievements() {
@@ -41,9 +40,9 @@ export default function Achievements() {
   const [latest, setLatest] = useState<AchievementId | null>(null);
 
   useEffect(() => {
-    const showLatest = (event: Event) => setLatest((event as CustomEvent<AchievementId>).detail);
-    window.addEventListener(UNLOCK_EVENT, showLatest);
-    return () => window.removeEventListener(UNLOCK_EVENT, showLatest);
+    const showLatest = (event: CustomEvent<AchievementId>) => setLatest(event.detail);
+    window.addEventListener(ACHIEVEMENT_UNLOCK_EVENT, showLatest);
+    return () => window.removeEventListener(ACHIEVEMENT_UNLOCK_EVENT, showLatest);
   }, []);
 
   useEffect(() => {

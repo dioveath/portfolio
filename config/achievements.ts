@@ -11,3 +11,11 @@ export const ACHIEVEMENTS = {
 } as const;
 
 export type AchievementId = keyof typeof ACHIEVEMENTS;
+
+export const ACHIEVEMENT_UNLOCK_EVENT = 'achievementunlock';
+
+declare global {
+  interface WindowEventMap {
+    [ACHIEVEMENT_UNLOCK_EVENT]: CustomEvent<AchievementId>;
+  }
+}
