@@ -6,11 +6,23 @@ import { useAudioManagerContext } from '../context/AudioManagerContext';
 const PC_URL = 'https://webwindowspc.vercel.app/';
 const PC_ORIGIN = new URL(PC_URL).origin;
 
-export default function WindowsPC3DScreen({ position = [0, 0, 0] }: { position?: [number, number, number] }) {
+interface WindowsPC3DScreenProps {
+  position: [number, number, number];
+  interactive: boolean;
+}
+
+export default function WindowsPC3DScreen({ position, interactive }: WindowsPC3DScreenProps) {
   useClickSfxOnElement();
 
   return (
-    <Html transform occlude position={position} scale={[0.5, 0.5, 1]} distanceFactor={1}>
+    <Html
+      transform
+      occlude
+      position={position}
+      scale={[0.5, 0.5, 1]}
+      distanceFactor={1}
+      pointerEvents={interactive ? 'auto' : 'none'}
+    >
       <div style={{ padding: '4rem', backgroundColor: 'rgb(100, 100, 100)', borderRadius: '1rem' }}>
         <iframe src={PC_URL} title="Interactive Windows PC" style={{ width: '1280px', height: '1024px', border: 0 }} />
       </div>

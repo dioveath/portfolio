@@ -24,6 +24,6 @@ export function MouseOrbitCamera({ basePosition, positionOffsetFactor, hoveringE
   });
 
   return (
-    <PerspectiveCamera ref={cameraRef} makeDefault position={basePosition.toArray()} fov={50} near={1} far={1000} />
+    <PerspectiveCamera ref={cameraRef} makeDefault position={basePosition.toArray()} fov={50} near={0.1} far={1000} />
   );
 }

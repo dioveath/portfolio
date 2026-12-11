@@ -41,7 +41,7 @@ export function roomNavigationReducer(state: RoomNavigationState, action: RoomNa
       if (state.phase === 'photo') {
         return {
           ...state,
-          phase: state.currentHotspotId ? 'entering' : 'returning',
+          phase: state.currentHotspotId ? 'active' : 'returning',
           currentView: { ...state.currentView },
         };
       }
@@ -73,8 +73,12 @@ export function useRoomNavigation() {
   }, []);
 
   const goBack = useCallback(() => {
+    if (state.phase === 'overview') {
+      selectHotspot('exit');
+      return;
+    }
     dispatch({ type: 'GO_BACK' });
-  }, []);
+  }, [state.phase, selectHotspot]);
 
   const enterPhotoMode = useCallback(() => {
     dispatch({ type: 'ENTER_PHOTO_MODE' });
@@ -89,7 +93,7 @@ export function useRoomNavigation() {
   return {
     ...state,
     isTransitioning,
-    canGoBack: state.phase === 'active' || state.phase === 'photo',
+    canGoBack: state.phase === 'overview' || state.phase === 'active' || state.phase === 'photo',
     canEnterPhotoMode: state.phase === 'overview' || state.phase === 'active',
     isFading: state.phase === 'fading',
     selectHotspot,

@@ -19,7 +19,7 @@ export default class Input {
 
   private handleKeyDown(event: KeyboardEvent): void {
     this.keys[event.keyCode] = true;
-    event.preventDefault();
+    if (event.key !== 'Escape') event.preventDefault();
   }
 
   private handleKeyUp(event: KeyboardEvent): void {

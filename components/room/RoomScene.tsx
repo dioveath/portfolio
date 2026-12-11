@@ -11,9 +11,12 @@ import { RoomAmbientAudioLayers } from './RoomAmbientAudioLayers';
 import { RoomModel } from './RoomModel';
 import SkySphere from './SkySphere';
 import type { CameraPosition, HotspotId } from './types';
-import { HOTSPOTS } from './types';
+import { DEFAULT_ROOM_POSITION, HOTSPOTS } from './types';
 import type { RoomPhase } from './useRoomNavigation';
 import { VideoGameScreen } from './VideoGame';
+
+const OVERVIEW_CAMERA_POSITION = new THREE.Vector3(...DEFAULT_ROOM_POSITION.position);
+const ROOM_INTERIOR = new THREE.Box3(new THREE.Vector3(-4.8, 0.3, -2.8), new THREE.Vector3(5.8, Infinity, 3.8));
 
 type RoomSceneProps = {
   canvasRef: Ref<HTMLCanvasElement>;
@@ -55,14 +58,26 @@ export default function RoomScene({
       <RoomAmbientAudioLayers active={currentHotspotId === null} fadeDuration={1} />
 
       <MouseOrbitCamera
-        basePosition={new THREE.Vector3(...currentView.position)}
+        basePosition={OVERVIEW_CAMERA_POSITION}
         positionOffsetFactor={1}
         hoveringEffect={phase === 'overview'}
       />
       <CameraController targetPosition={currentView} onTransitionComplete={handleTransitionComplete} />
       <RoomModel />
 
-      {phase === 'photo' && <OrbitControls target={new THREE.Vector3(...currentView.lookAt)} enableDamping />}
+      {phase === 'photo' && (
+        <OrbitControls
+          target={new THREE.Vector3(...currentView.lookAt)}
+          enableDamping
+          enablePan={false}
+          onChange={(event) => {
+            if (!currentHotspotId) return;
+            const { object, target } = event.target;
+            object.position.clamp(ROOM_INTERIOR.min, ROOM_INTERIOR.max);
+            object.lookAt(target);
+          }}
+        />
+      )}
 
       {phase === 'overview' &&
         HOTSPOTS.map((hotspot) => <Hotspot key={hotspot.id} {...hotspot} onClick={handleHotspotClick} />)}
@@ -71,7 +86,9 @@ export default function RoomScene({
         <NesEmulatorScreen romUrl="/assets/nes/kunio-kun-soccer.nes" position={new THREE.Vector3(0.4, 1, 1)} />
       )}
 
-      {currentHotspotId === 'computer' && !isTransitioning && <WindowsPC3DScreen position={[-4.35, 1.4, -2]} />}
+      {currentHotspotId === 'computer' && !isTransitioning && (
+        <WindowsPC3DScreen position={[-4.35, 1.4, -2]} interactive={phase !== 'photo'} />
+      )}
 
       {currentHotspotId === 'bed' && !isTransitioning && (
         <VideoGameScreen

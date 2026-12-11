@@ -29,7 +29,7 @@ const BED_ROOM_POSITION: CameraPosition = {
 
 const COMPUTER_ROOM_POSITION: CameraPosition = {
   position: [-4.35, 1.4, -0.5],
-  lookAt: [-4.35, 1.4, -4],
+  lookAt: [-4.35, 1.4, -2],
 };
 
 const LIBRARY_ROOM_POSITION: CameraPosition = {
