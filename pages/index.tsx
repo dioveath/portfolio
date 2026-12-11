@@ -20,8 +20,8 @@ const TITLE = 'Saroj Rai | Solopreneur';
 const DESCRIPTION = 'Solopreneur. Minimal, clinical, scalable design, working with multiple AI agents.';
 
 const PROOF = [
-  { value: '30M', caption: 'Organic views I generated for a brand I own' },
-  { value: '100K', caption: 'Followers I grew from zero for that brand, no ads' },
+  { value: '30M', caption: 'Organic views I generated' },
+  { value: '100K', caption: 'Followers I grew, no ads' },
 ];
 
 const slideInUp = {
