@@ -20,7 +20,6 @@ const TITLE = 'Saroj Rai | Solopreneur';
 const DESCRIPTION = 'Solopreneur. Minimal, clinical, scalable design, working with multiple AI agents.';
 
 const PROOF = [
-  { value: '$100K', caption: 'E-commerce revenue from organic marketing' },
   { value: '30M', caption: 'Organic views across Instagram, YouTube and TikTok' },
   { value: '100K', caption: 'Followers across all platforms' },
 ];
@@ -190,9 +189,9 @@ export default function Home() {
                 </Text>
 
                 <Grid
-                  templateColumns={{ base: '1fr', sm: 'repeat(3, 1fr)' }}
+                  templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }}
                   gap="6"
-                  maxWidth="36rem"
+                  maxWidth="24rem"
                   mb={{ base: '12', md: '16' }}
                 >
                   {PROOF.map(({ value, caption }) => (
