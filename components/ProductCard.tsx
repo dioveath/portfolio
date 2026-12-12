@@ -1,85 +1,178 @@
-import { Dialog, Flex, IconButton, Image, Portal, Text } from '@chakra-ui/react';
-import { LuArrowRight, LuArrowUpRight, LuMaximize2, LuX } from 'react-icons/lu';
+import { Box, Button, Dialog, Flex, Heading, IconButton, Image, Link, Portal, Text } from '@chakra-ui/react';
+import { LuArrowRight, LuArrowUpRight, LuX } from 'react-icons/lu';
 import type { Product } from '@/data/products';
-import styles from '@/styles/Products.module.css';
 
 interface ProductCardProps {
   product: Product;
   isFeatured?: boolean;
-  showScreenshot?: boolean;
 }
 
-export default function ProductCard({ product, isFeatured = false, showScreenshot = false }: ProductCardProps) {
+export const DestinationLinkStyle = {
+  position: 'relative',
+  zIndex: '1',
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '1',
+  minHeight: '10',
+  fontSize: 'sm',
+  fontWeight: 'bold',
+  color: 'fg',
+  _hover: { color: 'red.fg', textDecoration: 'none' },
+} as const;
+
+export default function ProductCard({ product, isFeatured = false }: ProductCardProps) {
   const assetPath = `/assets/products/${product.assetName}`;
-  const screenshot = `${assetPath}_screenshot.webp`;
+  const cover = `${assetPath}_cover.webp`;
+  const logo = `${assetPath}_logo.png`;
   const destinations = product.links.map(({ href, label }) => (
-    <a
+    <Link
       key={href}
       href={href}
       target="_blank"
       rel="noreferrer"
-      className={styles.destination}
       aria-label={`${label} for ${product.name}`}
+      {...DestinationLinkStyle}
     >
       {label} <LuArrowUpRight aria-hidden />
-    </a>
+    </Link>
   ));
   const statistics = product.statistics.length > 0 && (
-    <dl className={styles.statistics}>
+    <Flex as="dl" wrap="wrap" columnGap={isFeatured ? '10' : '8'} rowGap="4" mt="6">
       {product.statistics.map(({ label, value }) => (
-        <div key={label}>
-          <dt>{label}</dt>
-          <dd>{value}</dd>
-        </div>
+        <Flex key={label} direction="column-reverse">
+          <Text as="dt" mt="1" fontSize="sm" color="fg.muted">
+            {label}
+          </Text>
+          <Text
+            as="dd"
+            fontSize={isFeatured ? { base: '3xl', md: '4xl' } : '2xl'}
+            fontWeight="extrabold"
+            lineHeight="1"
+            letterSpacing="tighter"
+            fontVariantNumeric="tabular-nums"
+          >
+            {value.replace(/\+$/, '')}
+            {value.endsWith('+') && (
+              <Text as="span" color="red.500">
+                +
+              </Text>
+            )}
+          </Text>
+        </Flex>
       ))}
-    </dl>
+    </Flex>
   );
 
   return (
     <Dialog.Root placement="center" size="lg" scrollBehavior="inside" lazyMount unmountOnExit>
-      <article className={styles.productCard} data-featured={isFeatured || undefined}>
-        <div className={styles.preview}>
+      <Flex
+        as="article"
+        className="group"
+        position="relative"
+        direction={isFeatured ? { base: 'column', lg: 'row-reverse' } : 'column'}
+        gridColumn={isFeatured ? '1 / -1' : undefined}
+        bg="bg.panel"
+        borderWidth="1px"
+        boxShadow="sm"
+        _motionSafe={{
+          transitionProperty: 'transform, box-shadow',
+          transitionDuration: 'moderate',
+          _hover: { transform: 'translateY(-4px)', boxShadow: 'md' },
+        }}
+      >
+        <Box
+          position="relative"
+          overflow="hidden"
+          bg="bg.muted"
+          aspectRatio={isFeatured ? { base: 'wide', lg: 'auto' } : 'wide'}
+          flex={isFeatured ? { lg: '0 0 53%' } : undefined}
+          minHeight={isFeatured ? { lg: '88' } : undefined}
+        >
           <Image
-            src={showScreenshot ? screenshot : `${assetPath}_cover.webp`}
-            alt={showScreenshot ? product.screenshotDescription : ''}
+            src={cover}
+            alt=""
             loading={isFeatured ? 'eager' : 'lazy'}
-            fit={showScreenshot ? 'contain' : 'cover'}
-            className={showScreenshot ? undefined : styles.cover}
+            position="absolute"
+            inset="0"
+            boxSize="full"
+            objectFit="cover"
+            objectPosition="72% center"
+            _motionSafe={{
+              transitionProperty: 'transform',
+              transitionDuration: 'moderate',
+              _groupHover: { transform: 'scale(1.025)' },
+            }}
           />
-        </div>
-        <div className={styles.overview}>
-          <div className={styles.metadata}>
-            {isFeatured && (
-              <span className={styles.featured}>
-                <svg width="16" height="16" viewBox="0 0 11 11" fill="currentColor" aria-hidden="true">
-                  <path d="M5 0h1v1h1v2h1v1h3v1h-1v1H9v1H8v2h1v2H7v-1H6V9H5v1H4v1H2V9h1V7H2V6H1V5H0V4h3V3h1V1h1z" />
-                </svg>
-                Featured
-              </span>
-            )}
-            {product.timeline}
-            {!isFeatured && statistics}
-          </div>
-          <h2 className={styles.productName}>
-            <Image src={`${assetPath}_logo.png`} alt="" loading="lazy" />
+        </Box>
+
+        <Flex
+          direction="column"
+          align="flex-start"
+          justify={isFeatured ? { lg: 'center' } : undefined}
+          flex="1"
+          p={isFeatured ? { base: '5', md: '8', lg: '10' } : { base: '5', md: '6', lg: '8' }}
+        >
+          <Heading
+            as="h2"
+            display="flex"
+            alignItems="center"
+            gap="3"
+            fontSize={isFeatured ? { base: '2xl', md: '3xl', lg: '4xl' } : { base: 'xl', lg: '2xl' }}
+            fontWeight="extrabold"
+            lineHeight="shorter"
+            letterSpacing="tight"
+          >
+            <Image src={logo} alt="" boxSize={isFeatured ? '10' : '8'} loading="lazy" />
             {product.name}
-          </h2>
-          <p className={styles.summary}>{product.summary}</p>
-          {isFeatured && statistics}
-          <div className={styles.actions}>
-            <Dialog.Trigger className={styles.detailsButton} aria-label={`View details for ${product.name}`}>
-              View details <LuArrowRight aria-hidden />
+          </Heading>
+          <Text
+            mt="3"
+            color="fg.muted"
+            fontSize={isFeatured ? { base: 'md', md: 'lg' } : 'md'}
+            lineHeight="tall"
+            textWrap="pretty"
+          >
+            {product.summary}
+          </Text>
+          {statistics}
+          <Flex
+            wrap="wrap"
+            align="center"
+            columnGap="6"
+            rowGap="2"
+            width="full"
+            mt={isFeatured ? { base: 'auto', lg: '0' } : 'auto'}
+            pt="8"
+          >
+            <Dialog.Trigger asChild>
+              <Button
+                colorPalette="red"
+                position="static"
+                aria-label={`View details for ${product.name}`}
+                _after={{ content: '""', position: 'absolute', inset: '0' }}
+              >
+                View details <LuArrowRight aria-hidden />
+              </Button>
             </Dialog.Trigger>
             {destinations[0]}
-          </div>
-        </div>
-      </article>
+          </Flex>
+        </Flex>
+      </Flex>
+
       <Portal>
         <Dialog.Backdrop backdropFilter="blur(4px)" />
         <Dialog.Positioner p={{ base: '3', md: '6' }}>
-          <Dialog.Content maxHeight="full" className={styles.details}>
-            <Dialog.Header py="3" alignItems="center" justifyContent="space-between" gap="3">
-              <Dialog.Title fontSize={{ base: 'xl', md: '2xl' }} fontWeight="800" letterSpacing="-0.04em">
+          <Dialog.Content maxHeight="full">
+            <Dialog.Header alignItems="center" justifyContent="space-between" gap="3">
+              <Dialog.Title
+                display="flex"
+                alignItems="center"
+                gap="3"
+                fontSize={{ base: 'xl', md: '2xl' }}
+                fontWeight="extrabold"
+                letterSpacing="tight"
+              >
+                <Image src={logo} alt="" boxSize="8" />
                 {product.name}
               </Dialog.Title>
               <Dialog.CloseTrigger asChild position="static">
@@ -89,27 +182,13 @@ export default function ProductCard({ product, isFeatured = false, showScreensho
               </Dialog.CloseTrigger>
             </Dialog.Header>
             <Dialog.Body>
-              <a
-                className={styles.fullPreview}
-                href={screenshot}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`Open full-size screenshot of ${product.name} in a new tab`}
-              >
-                <Image src={screenshot} fit="contain" alt={product.screenshotDescription} />
-                <LuMaximize2 aria-hidden />
-              </a>
-              <Flex align="center" gap="4" wrap="wrap" mt="5">
-                <Text color="fg.muted" fontSize="sm">
-                  {product.timeline}
-                </Text>
-                {statistics}
-              </Flex>
-              <Dialog.Description mt="4" fontSize="md" lineHeight="1.7">
+              <Image src={cover} alt="" width="full" aspectRatio="wide" objectFit="cover" objectPosition="72% center" />
+              {statistics}
+              <Dialog.Description mt="6" fontSize="md" lineHeight="tall" textWrap="pretty">
                 {product.story}
               </Dialog.Description>
             </Dialog.Body>
-            <Dialog.Footer borderTopWidth="1px" py="3" justifyContent="start" flexWrap="wrap" gap="1rem">
+            <Dialog.Footer borderTopWidth="1px" justifyContent="flex-start" flexWrap="wrap" columnGap="6" rowGap="2">
               {destinations}
             </Dialog.Footer>
           </Dialog.Content>
