@@ -1,176 +1,114 @@
-import {
-  Box,
-  type BoxProps,
-  Container,
-  Drawer,
-  Flex,
-  Heading,
-  IconButton,
-  Portal,
-  Stack,
-  Text,
-} from '@chakra-ui/react';
-import NextLink from 'next/link';
-import type { ReactNode } from 'react';
-import { LuMenu, LuX } from 'react-icons/lu';
+import { Box, type BoxProps, Drawer, Flex, IconButton, Portal, Stack, Text } from '@chakra-ui/react';
+import Link from 'next/link';
+import { useRouter } from 'next/router';
+import { LuArrowUpRight, LuMenu, LuX } from 'react-icons/lu';
 import { PAGE_HORIZONTAL_PADDING, PAGE_MAX_WIDTH } from '../config/layout';
+import { AchievementMenu } from './Achievements';
 import Logo from './Logo';
 import { ColorModeButton } from './ui/color-mode';
 
-interface LinkItemProps {
-  href: string;
-  path?: string;
-  target?: '_blank';
-  children: ReactNode;
-}
-
-interface NavbarProps extends BoxProps {
-  path?: string;
-}
-
-const NAV_LINKS: Omit<LinkItemProps, 'path'>[] = [
-  { href: '/products', children: 'Products' },
-  { href: 'https://bluecharicha.wordpress.com', target: '_blank', children: 'Posts' },
-  { href: '/room', children: 'Hide Out' },
+const NavigationLinks = [
+  { href: '/products', label: 'Products' },
+  { href: 'https://bluecharicha.wordpress.com', label: 'Posts', external: true },
+  { href: '/room', label: 'Hide Out' },
 ];
 
-function LinkItem({ href, path, target, children }: LinkItemProps) {
-  const active = path === href;
+export default function Navbar(props: BoxProps) {
+  const { pathname } = useRouter();
 
-  return (
-    <NextLink href={href} scroll={false} target={target} rel={target === '_blank' ? 'noreferrer' : undefined}>
-      <Box p={2} bg={active ? 'red.500' : undefined} color={active ? 'white' : 'fg'}>
-        {children}
-      </Box>
-    </NextLink>
-  );
-}
-
-function MobileLinkItem({ href, path, target, children }: LinkItemProps) {
-  const active = path === href || (href === '/' && !path);
-
-  return (
-    <Drawer.ActionTrigger
+  const links = NavigationLinks.map(({ href, label, external }) => (
+    <Flex
+      key={href}
       asChild
-      width="full"
-      minHeight="3rem"
-      px={4}
-      py={3}
-      justifyContent="flex-start"
-      borderRadius="md"
-      fontSize="lg"
-      fontWeight="medium"
-      background={active ? 'red.500' : 'transparent'}
-      color={active ? 'white' : 'fg'}
-      _hover={{ background: active ? 'red.600' : 'bg.muted' }}
+      align="center"
+      gap="1"
+      minHeight="11"
+      fontSize={{ base: 'lg', md: 'sm' }}
+      fontWeight="600"
+      color="fg.muted"
+      _hover={{ color: 'fg' }}
+      _currentPage={{
+        color: 'fg',
+        boxShadow: { base: 'none', md: 'inset 0 -3px var(--chakra-colors-red-500)' },
+        fontWeight: '800',
+      }}
     >
-      <NextLink href={href} scroll={false} target={target} rel={target === '_blank' ? 'noreferrer' : undefined}>
-        {children}
-      </NextLink>
-    </Drawer.ActionTrigger>
-  );
-}
-
-export default function Navbar({ path, ...boxProps }: NavbarProps) {
-  const isHideout = path === '/hideout';
-
-  if (isHideout) {
-    return (
-      <Box position="fixed" top={0} left={0} as="nav" width="100%" zIndex={1} {...boxProps}>
-        <NextLink href="/">
-          <Text fontFamily="NesFont, Consolas, monospace" fontSize="md" color="white" textAlign="left" m="2rem">
-            {'<'} Back to Business
-          </Text>
-        </NextLink>
-      </Box>
-    );
-  }
+      <Link
+        href={href}
+        aria-current={pathname === href ? 'page' : undefined}
+        target={external ? '_blank' : undefined}
+        rel={external ? 'noreferrer' : undefined}
+      >
+        {label}
+        {external && <LuArrowUpRight aria-hidden />}
+      </Link>
+    </Flex>
+  ));
 
   return (
     <Box
-      position="fixed"
-      top={0}
-      left={0}
       as="nav"
-      width="100%"
-      background="rgba(255, 255, 255, 0.35)"
-      css={{
-        backdropFilter: 'blur(2px)',
-        WebkitBackdropFilter: 'blur(2px)',
-      }}
-      boxShadow="none"
-      zIndex={1}
-      _dark={{
-        background: 'rgba(17, 17, 17, 0.35)',
-        boxShadow: 'none',
-      }}
-      {...boxProps}
+      aria-label="Main"
+      position="fixed"
+      insetInline="0"
+      top="0"
+      zIndex="sticky"
+      bg="gray.50/95"
+      _dark={{ bg: 'rgba(17, 17, 17, 0.95)' }}
+      backdropFilter="blur(12px)"
+      borderBottomWidth="1px"
+      {...props}
     >
-      <Container
-        display="flex"
-        maxW={PAGE_MAX_WIDTH}
-        mx="auto"
-        px={PAGE_HORIZONTAL_PADDING}
-        py={2}
-        flexWrap="wrap"
-        alignItems="center"
-        justifyContent="space-between"
-      >
-        <Flex align="center" mr={5}>
-          <Heading as="h1" size="lg" letterSpacing="tighter">
-            <Logo />
-          </Heading>
-        </Flex>
-
-        <Stack
-          direction={{ base: 'column', md: 'row' }}
-          display={{ base: 'none', md: 'flex' }}
-          width={{ base: 'full', md: 'auto' }}
-          alignItems="center"
-          flexGrow={1}
-          mt={{ base: 4, md: 0 }}
-        >
-          {NAV_LINKS.map((link) => (
-            <LinkItem key={link.href} path={path} {...link} />
-          ))}
-        </Stack>
-
-        <Box>
-          <ColorModeButton colorPalette="red" _dark={{ colorPalette: 'green' }} />
-
-          <Box ml={2} display={{ base: 'inline-block', md: 'none' }}>
-            <Drawer.Root placement="end" size="xs">
-              <Drawer.Trigger asChild>
-                <IconButton variant="ghost" aria-label="Open navigation menu">
-                  <LuMenu />
-                </IconButton>
-              </Drawer.Trigger>
-              <Portal>
-                <Drawer.Backdrop />
-                <Drawer.Positioner>
-                  <Drawer.Content>
-                    <Drawer.Header>
-                      <Drawer.Title>Navigation</Drawer.Title>
-                    </Drawer.Header>
-                    <Drawer.Body>
-                      <Stack gap={2}>
-                        {[{ href: '/', children: 'About' }, ...NAV_LINKS].map((link) => (
-                          <MobileLinkItem key={link.href} path={path} {...link} />
-                        ))}
-                      </Stack>
-                    </Drawer.Body>
-                    <Drawer.CloseTrigger asChild>
-                      <IconButton variant="ghost" size="sm" aria-label="Close navigation menu">
-                        <LuX />
-                      </IconButton>
-                    </Drawer.CloseTrigger>
-                  </Drawer.Content>
-                </Drawer.Positioner>
-              </Portal>
-            </Drawer.Root>
-          </Box>
+      <Flex maxWidth={PAGE_MAX_WIDTH} mx="auto" px={PAGE_HORIZONTAL_PADDING} py="2" align="center" gap={{ md: '7' }}>
+        <Box mr="auto">
+          <Logo />
         </Box>
-      </Container>
+        <Flex hideBelow="md" gap="7">
+          {links}
+        </Flex>
+        <Flex align="center" gap={{ base: '0', md: '2' }} borderLeftWidth={{ md: '1px' }} pl={{ md: '4' }}>
+          <AchievementMenu />
+          <ColorModeButton size="md" />
+          <Drawer.Root placement="end" size="xs">
+            <Drawer.Trigger asChild>
+              <IconButton hideFrom="md" variant="ghost" aria-label="Open navigation menu">
+                <LuMenu />
+              </IconButton>
+            </Drawer.Trigger>
+            <Portal>
+              <Drawer.Backdrop />
+              <Drawer.Positioner>
+                <Drawer.Content>
+                  <Drawer.Header>
+                    <Drawer.Title>Navigation</Drawer.Title>
+                  </Drawer.Header>
+                  <Drawer.Body>
+                    <Stack>
+                      <Drawer.ActionTrigger asChild>
+                        <Text asChild fontSize="lg" fontWeight="600" py="2">
+                          <Link href="/" aria-current={pathname === '/' ? 'page' : undefined}>
+                            About
+                          </Link>
+                        </Text>
+                      </Drawer.ActionTrigger>
+                      {links.map((link) => (
+                        <Drawer.ActionTrigger key={link.key} asChild>
+                          {link}
+                        </Drawer.ActionTrigger>
+                      ))}
+                    </Stack>
+                  </Drawer.Body>
+                  <Drawer.CloseTrigger asChild>
+                    <IconButton variant="ghost" aria-label="Close navigation menu">
+                      <LuX />
+                    </IconButton>
+                  </Drawer.CloseTrigger>
+                </Drawer.Content>
+              </Drawer.Positioner>
+            </Portal>
+          </Drawer.Root>
+        </Flex>
+      </Flex>
     </Box>
   );
 }

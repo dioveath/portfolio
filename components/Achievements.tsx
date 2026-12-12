@@ -35,8 +35,7 @@ export function unlockAchievement(id: AchievementId) {
   window.dispatchEvent(new CustomEvent(ACHIEVEMENT_UNLOCK_EVENT, { detail: id }));
 }
 
-export default function Achievements() {
-  const unlocked: AchievementId[] = JSON.parse(useSyncExternalStore(subscribe, readUnlocked, () => '[]'));
+export function AchievementNotification() {
   const [latest, setLatest] = useState<AchievementId | null>(null);
 
   useEffect(() => {
@@ -52,7 +51,7 @@ export default function Achievements() {
   }, [latest]);
 
   return (
-    <Flex position="fixed" right="4" bottom="4" zIndex={1100} direction="column" align="flex-end" gap="3">
+    <Flex position="fixed" right="4" bottom="4" zIndex="toast" pointerEvents="none">
       <AnimatePresence>
         {latest && (
           <MotionFlex
@@ -74,44 +73,52 @@ export default function Achievements() {
           </MotionFlex>
         )}
       </AnimatePresence>
-
-      <Popover.Root positioning={{ placement: 'top-end' }}>
-        <Popover.Trigger asChild>
-          <Button aria-label="Achievements" variant="ghost" size="md" fontWeight="700" {...glass}>
-            <Box as={LuTrophy} color="red.500" />
-            {unlocked.length}/{Object.keys(ACHIEVEMENTS).length}
-          </Button>
-        </Popover.Trigger>
-        <Portal>
-          <Popover.Positioner>
-            <Popover.Content width="20rem" {...glass}>
-              <Popover.Body>
-                <Popover.Title fontWeight="600" mb="3">
-                  Achievements
-                </Popover.Title>
-                <Stack as="ul" gap="2">
-                  {(Object.keys(ACHIEVEMENTS) as AchievementId[]).map((id) => {
-                    const done = unlocked.includes(id);
-                    return (
-                      <Flex
-                        as="li"
-                        key={id}
-                        align="center"
-                        gap="2"
-                        opacity={done ? 1 : 0.45}
-                        color={done ? 'fg' : 'fg.muted'}
-                      >
-                        <Box as={done ? LuCircleCheck : LuLock} flexShrink={0} />
-                        <Text fontSize="sm">{ACHIEVEMENTS[id]}</Text>
-                      </Flex>
-                    );
-                  })}
-                </Stack>
-              </Popover.Body>
-            </Popover.Content>
-          </Popover.Positioner>
-        </Portal>
-      </Popover.Root>
     </Flex>
+  );
+}
+
+export function AchievementMenu() {
+  const unlocked: AchievementId[] = JSON.parse(useSyncExternalStore(subscribe, readUnlocked, () => '[]'));
+
+  return (
+    <Popover.Root positioning={{ placement: 'bottom-end' }}>
+      <Popover.Trigger asChild>
+        <Button aria-label="Achievements" variant="ghost" px={{ base: 2, md: 3 }} fontWeight="700">
+          <Box as={LuTrophy} color="red.500" />
+          <Box as="span" hideBelow="sm">
+            {unlocked.length}/{Object.keys(ACHIEVEMENTS).length}
+          </Box>
+        </Button>
+      </Popover.Trigger>
+      <Portal>
+        <Popover.Positioner>
+          <Popover.Content width="min(20rem, calc(100vw - 2rem))">
+            <Popover.Body>
+              <Popover.Title fontWeight="600" mb="3">
+                Achievements
+              </Popover.Title>
+              <Stack as="ul" gap="2">
+                {(Object.keys(ACHIEVEMENTS) as AchievementId[]).map((id) => {
+                  const done = unlocked.includes(id);
+                  return (
+                    <Flex
+                      as="li"
+                      key={id}
+                      align="center"
+                      gap="2"
+                      opacity={done ? 1 : 0.45}
+                      color={done ? 'fg' : 'fg.muted'}
+                    >
+                      <Box as={done ? LuCircleCheck : LuLock} flexShrink={0} />
+                      <Text fontSize="sm">{ACHIEVEMENTS[id]}</Text>
+                    </Flex>
+                  );
+                })}
+              </Stack>
+            </Popover.Body>
+          </Popover.Content>
+        </Popover.Positioner>
+      </Portal>
+    </Popover.Root>
   );
 }

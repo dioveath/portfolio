@@ -5,7 +5,7 @@ import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LuCamera } from 'react-icons/lu';
-import { unlockAchievement } from '@/components/Achievements';
+import { AchievementMenu, unlockAchievement } from '@/components/Achievements';
 import { AudioManagerProvider } from '@/components/context/AudioManagerContext';
 import ProductCard from '@/components/ProductCard';
 import { CursorWithAudioPrompt } from '@/components/room/CursorWithAudioPrompt';
@@ -75,6 +75,9 @@ export default function Room() {
       </Head>
       <div style={{ width: '100vw', height: '100vh' }}>
         <AudioManagerProvider>
+          <Box position="fixed" bottom="4" right="4" zIndex={1100} bg="bg.panel" borderWidth="1px">
+            <AchievementMenu />
+          </Box>
           <Flex position="absolute" top="2rem" left="2rem" zIndex={1000} gap="2">
             {canGoBack && (
               <Button onClick={goBack} aria-keyshortcuts="Escape">

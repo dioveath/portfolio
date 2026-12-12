@@ -15,7 +15,7 @@ export default function Products() {
         <link rel="icon" href="/favicon.ico" />
       </Head>
 
-      <Navbar path="/products" />
+      <Navbar />
 
       <Box minHeight="100vh" maxWidth={PAGE_MAX_WIDTH} mx="auto" px={PAGE_HORIZONTAL_PADDING} py="8rem">
         <Text as="h1" fontSize="2xl" fontWeight="500" mb="8">

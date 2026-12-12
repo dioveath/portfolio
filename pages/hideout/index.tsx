@@ -1,6 +1,8 @@
+import { Flex, Text } from '@chakra-ui/react';
 import Head from 'next/head';
+import Link from 'next/link';
 import { useEffect, useRef } from 'react';
-import Navbar from '../../components/Navbar';
+import { AchievementMenu } from '../../components/Achievements';
 import Game from '../../lib/game/game';
 import LoadingScene from '../../lib/loading_scene';
 import styles from '../../styles/Games.module.css';
@@ -27,7 +29,21 @@ export default function Games() {
         <link rel="icon" href="/favicon.ico" />
       </Head>
 
-      <Navbar path="/hideout" />
+      <Flex
+        as="nav"
+        position="fixed"
+        insetInline="0"
+        align="center"
+        justify="space-between"
+        p="4"
+        zIndex="1"
+        color="white"
+      >
+        <Text asChild fontFamily="NesFont, Consolas, monospace" fontSize="sm">
+          <Link href="/">&lt; Back to Business</Link>
+        </Text>
+        <AchievementMenu />
+      </Flex>
       <canvas className={styles.canvas} ref={canvas} id="canvas" />
     </>
   );
