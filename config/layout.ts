@@ -1,7 +1,7 @@
-export const PAGE_MAX_WIDTH = '1280px';
+export const PAGE_MAX_WIDTH = '70rem';
 
 export const PAGE_HORIZONTAL_PADDING = {
   base: '1rem',
-  md: '3rem',
-  xl: '8rem',
+  md: '2rem',
+  lg: '3rem',
 };

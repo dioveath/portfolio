@@ -11,7 +11,7 @@ import ProductCard from '@/components/ProductCard';
 import { CursorWithAudioPrompt } from '@/components/room/CursorWithAudioPrompt';
 import { ExitFade } from '@/components/room/ExitFade';
 import { useRoomNavigation } from '@/components/room/useRoomNavigation';
-import { PRODUCTS } from '@/data/products';
+import { Products } from '@/data/products';
 
 const RoomScene = dynamic(() => import('@/components/room/RoomScene'), { ssr: false });
 const MotionBox = motion.create(Box);
@@ -150,7 +150,7 @@ export default function Room() {
                 Products
               </Text>
               <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)' }} gap="4">
-                {PRODUCTS.map((product) => (
+                {Products.map((product) => (
                   <ProductCard key={product.name} product={product} />
                 ))}
               </Grid>
