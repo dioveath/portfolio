@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { LuCircleCheck, LuLock, LuTrophy } from 'react-icons/lu';
 import { ACHIEVEMENT_UNLOCK_EVENT, ACHIEVEMENTS, type AchievementId } from '../config/achievements';
 
+const AchievementIds = Object.keys(ACHIEVEMENTS) as AchievementId[];
 const STORAGE_KEY = 'achievements';
 const TOAST_DURATION_MS = 4000;
 const MotionFlex = motion.create(Flex);
@@ -61,7 +62,7 @@ export function AchievementNotification() {
             gap="3"
             px="4"
             py="3"
-            maxWidth="20rem"
+            maxWidth="min(20rem, calc(100vw - 2rem))"
             {...glass}
             initial={{ opacity: 0, y: 24, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -80,13 +81,15 @@ export function AchievementNotification() {
 export function AchievementMenu() {
   const unlocked: AchievementId[] = JSON.parse(useSyncExternalStore(subscribe, readUnlocked, () => '[]'));
 
+  const progress = `${unlocked.length}/${AchievementIds.length}`;
+
   return (
     <Popover.Root positioning={{ placement: 'bottom-end' }}>
       <Popover.Trigger asChild>
-        <Button aria-label="Achievements" variant="ghost" px={{ base: 2, md: 3 }} fontWeight="700">
+        <Button aria-label={`Achievements ${progress}`} variant="ghost" px={{ base: 2, md: 3 }} fontWeight="700">
           <Box as={LuTrophy} color="red.500" />
           <Box as="span" hideBelow="sm">
-            {unlocked.length}/{Object.keys(ACHIEVEMENTS).length}
+            {progress}
           </Box>
         </Button>
       </Popover.Trigger>
@@ -98,17 +101,10 @@ export function AchievementMenu() {
                 Achievements
               </Popover.Title>
               <Stack as="ul" gap="2">
-                {(Object.keys(ACHIEVEMENTS) as AchievementId[]).map((id) => {
+                {AchievementIds.map((id) => {
                   const done = unlocked.includes(id);
                   return (
-                    <Flex
-                      as="li"
-                      key={id}
-                      align="center"
-                      gap="2"
-                      opacity={done ? 1 : 0.45}
-                      color={done ? 'fg' : 'fg.muted'}
-                    >
+                    <Flex as="li" key={id} align="center" gap="2" color={done ? 'fg' : 'fg.muted'}>
                       <Box as={done ? LuCircleCheck : LuLock} flexShrink={0} />
                       <Text fontSize="sm">{ACHIEVEMENTS[id]}</Text>
                     </Flex>

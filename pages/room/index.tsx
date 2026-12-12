@@ -130,12 +130,12 @@ export default function Room() {
               as="section"
               aria-label="Library"
               position="absolute"
-              top="2rem"
-              right="2rem"
+              top={{ base: '5.5rem', lg: '2rem' }}
+              right={{ base: '1rem', lg: '2rem' }}
               bottom="5.5rem"
-              width="min(46rem, calc(100vw - 4rem))"
+              width="min(46rem, calc(100vw - 2rem))"
               overflowY="auto"
-              p="6"
+              p={{ base: '3', md: '6' }}
               zIndex={1000}
               background="rgba(255, 255, 255, 0.85)"
               borderWidth="1px"
@@ -146,12 +146,12 @@ export default function Room() {
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.4, ease: 'easeOut' }}
             >
-              <Text fontSize="2xl" fontWeight="500" mb="4">
+              <Text as="h1" fontSize="2xl" fontWeight="500" mb="4">
                 Products
               </Text>
               <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)' }} gap="4">
                 {Products.map((product) => (
-                  <ProductCard key={product.name} product={product} />
+                  <ProductCard key={product.assetName} product={product} />
                 ))}
               </Grid>
             </MotionBox>

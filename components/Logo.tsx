@@ -23,7 +23,12 @@ export default function Logo() {
     <Link href="/" aria-label="Saroj Rai home">
       <Flex as="span" align="center" py="10px" fontSize="18px" fontWeight="700" lineHeight="20px">
         <canvas id="logoCanvas" ref={canvas} style={{ contain: 'paint' }} />
-        <Text as="span" fontFamily="NesFont, Consolas, monospace" fontSize="sm" ml={3}>
+        <Text
+          as="span"
+          fontFamily="NesFont, Consolas, monospace"
+          fontSize={{ base: 'xs', sm: 'sm' }}
+          ml={{ base: 2, sm: 3 }}
+        >
           Saroj Rai
         </Text>
       </Flex>

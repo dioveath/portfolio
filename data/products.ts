@@ -52,8 +52,8 @@ export const Products: Product[] = [
     story:
       'I built a place for learners to start with the skills they need today. A beginner can practice using a computer, then work through short lessons on spreadsheets, coding or AI. Each course gives learners a task to try at their own pace.',
     screenshotDescription: 'The Charicha Institute course homepage with options to browse courses and explore AI.',
-    statistics: [{ value: '1.5K+', label: 'Students trained' }],
-    links: [{ label: 'Browse courses', href: 'https://charichainstitute.com.np/courses' }],
+    statistics: [{ value: '1.5K+', label: 'Students' }],
+    links: [{ label: 'See courses', href: 'https://charichainstitute.com.np/courses' }],
   },
   {
     name: 'OMS App',
