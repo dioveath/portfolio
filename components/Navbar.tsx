@@ -29,8 +29,7 @@ interface NavbarProps extends BoxProps {
 }
 
 const NAV_LINKS: Omit<LinkItemProps, 'path'>[] = [
-  { href: '/works', children: 'Works' },
-  { href: '/games', children: 'Games' },
+  { href: '/products', children: 'Products' },
   { href: 'https://bluecharicha.wordpress.com', target: '_blank', children: 'Posts' },
   { href: '/room', children: 'Hide Out' },
 ];

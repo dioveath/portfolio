@@ -7,11 +7,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { LuCamera } from 'react-icons/lu';
 import { unlockAchievement } from '@/components/Achievements';
 import { AudioManagerProvider } from '@/components/context/AudioManagerContext';
+import ProductCard from '@/components/ProductCard';
 import { CursorWithAudioPrompt } from '@/components/room/CursorWithAudioPrompt';
 import { ExitFade } from '@/components/room/ExitFade';
 import { useRoomNavigation } from '@/components/room/useRoomNavigation';
-import WorkCard from '@/components/WorkCard';
-import { COLLECTIONS } from '@/data/works';
+import { PRODUCTS } from '@/data/products';
 
 const RoomScene = dynamic(() => import('@/components/room/RoomScene'), { ssr: false });
 const MotionBox = motion.create(Box);
@@ -143,18 +143,14 @@ export default function Room() {
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.4, ease: 'easeOut' }}
             >
-              {Object.values(COLLECTIONS).map(({ title, heading, items }) => (
-                <Box key={title} as="section" _notFirst={{ mt: '10' }}>
-                  <Text fontSize="2xl" fontWeight="500" mb="4">
-                    {heading}
-                  </Text>
-                  <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)' }} gap="4">
-                    {items.map((item) => (
-                      <WorkCard key={item.name} work={item} />
-                    ))}
-                  </Grid>
-                </Box>
-              ))}
+              <Text fontSize="2xl" fontWeight="500" mb="4">
+                Products
+              </Text>
+              <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)' }} gap="4">
+                {PRODUCTS.map((product) => (
+                  <ProductCard key={product.name} product={product} />
+                ))}
+              </Grid>
             </MotionBox>
           )}
 
