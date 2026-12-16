@@ -10,6 +10,7 @@ if (posthogProjectToken) {
       defaults: '2026-08-30',
       persistence: 'memory',
       capture_heatmaps: true,
+      disable_compression: true,
     });
     return posthog;
   });
