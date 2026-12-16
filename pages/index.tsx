@@ -1,4 +1,4 @@
-import { Box, Flex, Grid, Image, Text, Wrap } from '@chakra-ui/react';
+import { Box, Flex, Image, Text, Wrap } from '@chakra-ui/react';
 import { motion } from 'framer-motion';
 import dynamic from 'next/dynamic';
 import Head from 'next/head';
@@ -18,11 +18,6 @@ const MotionText = motion.create(Text);
 
 const TITLE = 'Saroj Rai | Solopreneur';
 const DESCRIPTION = 'Solopreneur. Minimal, clinical, scalable design, working with multiple AI agents.';
-
-const PROOF = [
-  { value: '30M', caption: 'Organic views I generated' },
-  { value: '100K', caption: 'Followers I grew, no ads' },
-];
 
 const slideInUp = {
   initial: { y: 20 },
@@ -179,7 +174,7 @@ export default function Home() {
                   letterSpacing="-0.015em"
                   textWrap="pretty"
                   color="fg.muted"
-                  mb="12"
+                  mb={{ base: '12', md: '16' }}
                 >
                   <Text as="span" color="fg" fontWeight="700">
                     I build lean, robust, scalable systems
@@ -187,33 +182,6 @@ export default function Home() {
                   merging technical system design expertise with AI innovation to deliver powerful solutions and
                   real-world results.
                 </Text>
-
-                <Grid
-                  templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }}
-                  gap="6"
-                  maxWidth="24rem"
-                  mb={{ base: '12', md: '16' }}
-                >
-                  {PROOF.map(({ value, caption }) => (
-                    <Box key={value}>
-                      <Text
-                        fontSize="clamp(2.25rem, 3.6vw, 3.25rem)"
-                        fontWeight="800"
-                        lineHeight="1"
-                        letterSpacing="-0.045em"
-                        fontVariantNumeric="tabular-nums"
-                      >
-                        {value}
-                        <Text as="span" color="red.500">
-                          +
-                        </Text>
-                      </Text>
-                      <Text mt="2" fontSize="sm" lineHeight="1.45" color="fg.muted" textWrap="pretty">
-                        {caption}
-                      </Text>
-                    </Box>
-                  ))}
-                </Grid>
               </MotionBox>
             </MotionBox>
           </Box>
